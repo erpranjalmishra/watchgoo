@@ -998,7 +998,7 @@
       row.innerHTML = `
         <div>
           <strong>${escapeHtml(room.roomName)} (${escapeHtml(room.roomId)})</strong>
-          <span>Host: ${escapeHtml(room.hostName)} • ${room.address}:${room.port} • ${room.participantCount} in room ${room.requiresPasscode ? Icons.icon('lock', { size: 11 }) : ''}</span>
+          <span>Host: ${escapeHtml(room.hostName)} • ${escapeHtml(room.address || room.hostIp || 'LAN')}:${room.port} • ${room.participantCount} in room ${room.requiresPasscode ? Icons.icon('lock', { size: 11 }) : ''}</span>
         </div>
         <button type="button" class="btn btn-primary btn-xs">Join</button>
       `;
@@ -1845,11 +1845,7 @@
   $('layoutToggleBtn').addEventListener('click', () => {
     state.layoutMode = state.layoutMode === 'theater' ? 'grid' : 'theater';
     $('theaterMain').classList.toggle('grid-mode', state.layoutMode === 'grid');
-    $('layoutToggleBtn').innerHTML = Icons.label(
-      state.layoutMode === 'grid' ? 'stage' : 'grid',
-      state.layoutMode === 'grid' ? 'Stage' : 'Grid',
-      { size: 14 }
-    );
+    $('layoutToggleBtn').innerHTML = `${Icons.icon(state.layoutMode === 'grid' ? 'stage' : 'grid', { size: 14 })}<span class="topbar-btn-label">${state.layoutMode === 'grid' ? 'Stage' : 'Grid'}</span>`;
   });
 
   // ==================== CO-BROWSER (<webview>) ====================
@@ -1908,7 +1904,7 @@
     if (!btn) return;
     btn.innerHTML = Icons.label(
       state.adBlockEnabled ? 'shield' : 'shield-off',
-      state.adBlockEnabled ? 'Ad Block On' : 'Ad Block Off',
+      state.adBlockEnabled ? 'AdBlock On' : 'AdBlock Off',
       { size: 13 }
     );
     btn.className = `btn ${state.adBlockEnabled ? 'btn-accent' : 'btn-secondary'} btn-xs`;
@@ -3189,7 +3185,7 @@
     const callBtn = $('callAutoQualityBtn');
     if (callBtn) {
       callBtn.classList.toggle('on', Boolean(state.autoOptimizeQuality));
-      callBtn.innerHTML = Icons.label('gauge', state.autoOptimizeQuality ? 'Optimize: On' : 'Optimize', { size: 14 });
+      callBtn.innerHTML = Icons.label('gauge', state.autoOptimizeQuality ? 'Auto: On' : 'Auto', { size: 14 });
     }
     const barBtn = $('streamAutoQualityBtn');
     if (barBtn) {

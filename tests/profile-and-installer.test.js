@@ -147,6 +147,17 @@ test('Adaptive quality chooses network-appropriate presets, formatBitrate format
   const rendererCss = fs.readFileSync(path.resolve(__dirname, '../src/renderer/styles.css'), 'utf8');
   assert.equal(rendererHtml.includes('welcome-horizon'), false);
   assert.equal(rendererCss.includes('welcome-horizon'), false);
+  assert.equal(rendererHtml.includes('&#10084;'), false);
+  assert.equal(rendererHtml.includes('iMessage'), false);
+
+  const idMatches = [...rendererHtml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  const seenIds = new Set();
+  const duplicateIds = [];
+  for (const id of idMatches) {
+    if (seenIds.has(id)) duplicateIds.push(id);
+    seenIds.add(id);
+  }
+  assert.deepEqual(duplicateIds, [], `Duplicate HTML IDs found: ${duplicateIds.join(', ')}`);
 });
 
 test('RoomServer preserves uploaded mediaVersion and file metadata across audio-share and local-file switches', async () => {

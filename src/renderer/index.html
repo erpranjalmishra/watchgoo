@@ -28,7 +28,7 @@
       <p class="welcome-tagline">Synchronized Cinema · Lossless Audio · Video Call &amp; File Sharing</p>
       <div class="welcome-credit">
         <span>Made with</span>
-        <span class="welcome-heart" aria-label="love">&#10084;&#65039;</span>
+        <span class="welcome-heart" aria-label="love"><i class="wt-slot" data-icon="heart" data-icon-size="13"></i></span>
         <span>by <a href="https://pranjalmishra.dev" target="_blank" rel="noopener" class="creator-link" data-external-url="https://pranjalmishra.dev" title="Visit pranjalmishra.dev">Pranjal Mishra</a></span>
       </div>
       <div class="welcome-progress-track">
@@ -49,10 +49,6 @@
         </div>
       </div>
       <div class="lobby-badges">
-        <span class="pill-badge"><i class="wt-slot" data-icon="globe" data-icon-size="13"></i> Co-Browser</span>
-        <span class="pill-badge"><i class="wt-slot" data-icon="film" data-icon-size="13"></i> Local Cinema</span>
-        <span class="pill-badge"><i class="wt-slot" data-icon="display" data-icon-size="13"></i> Screen Stream</span>
-        <span class="pill-badge"><i class="wt-slot" data-icon="music" data-icon-size="13"></i> Studio Audio</span>
         <span id="lobbyVersionBadge" class="pill-badge pill-ver">v1.0.0</span>
         <button type="button" id="lobbyGuideBtn" class="btn btn-secondary btn-xs" title="Quick Guide for PC &amp; Phone">
           <i class="wt-slot" data-icon="help" data-icon-size="12"></i>
@@ -287,11 +283,10 @@
     </div>
 
     <footer class="lobby-credit">
-      Made with <span class="welcome-heart">&#10084;&#65039;</span> by <a href="https://pranjalmishra.dev" target="_blank" rel="noopener" class="creator-link" data-external-url="https://pranjalmishra.dev" title="Visit pranjalmishra.dev">Pranjal Mishra</a>
+      Made with <span class="welcome-heart" aria-label="love"><i class="wt-slot" data-icon="heart" data-icon-size="12"></i></span> by <a href="https://pranjalmishra.dev" target="_blank" rel="noopener" class="creator-link" data-external-url="https://pranjalmishra.dev" title="Visit pranjalmishra.dev">Pranjal Mishra</a>
       · <a href="https://github.com/erpranjalmishra/watchgoo" target="_blank" rel="noopener" class="creator-link" data-external-url="https://github.com/erpranjalmishra/watchgoo" title="Download PC &amp; Android updates on GitHub">GitHub Releases (github.com/erpranjalmishra/watchgoo)</a>
     </footer>
   </section>
-  <div id="remoteAudioBin" class="sr-audio-bin" aria-hidden="true"></div>
 
   <!-- ==================== THEATER VIEW ==================== -->
   <section id="theaterView" class="theater-view hidden">
@@ -336,23 +331,23 @@
         </button>
         <button type="button" id="hostLockBtn" class="btn btn-ghost btn-sm hidden" title="Toggle whether only Host can control playback">
           <i class="wt-slot" data-icon="unlock" data-icon-size="14"></i>
-          <span>Everyone</span>
+          <span class="topbar-btn-label">Everyone</span>
         </button>
         <button type="button" id="layoutToggleBtn" class="btn btn-ghost btn-sm" title="Switch layout between Stage and Call Grid">
           <i class="wt-slot" data-icon="grid" data-icon-size="14"></i>
-          <span>Grid</span>
+          <span class="topbar-btn-label">Grid</span>
         </button>
         <button type="button" id="topInternetLinkBtn" class="btn btn-accent btn-sm hidden" title="Create or copy shareable internet link">
           <i class="wt-slot" data-icon="globe" data-icon-size="14"></i>
           <span>Internet Link</span>
         </button>
-        <button type="button" id="inviteModalBtn" class="btn btn-secondary btn-sm">
+        <button type="button" id="inviteModalBtn" class="btn btn-secondary btn-sm" title="Invite Friends">
           <i class="wt-slot" data-icon="invite" data-icon-size="14"></i>
           <span>Invite</span>
         </button>
         <button type="button" id="theaterGuideBtn" class="btn btn-ghost btn-sm" title="WatchTogether Quick Guide">
           <i class="wt-slot" data-icon="help" data-icon-size="14"></i>
-          <span>Guide</span>
+          <span class="topbar-btn-label">Guide</span>
         </button>
         <button type="button" id="leaveRoomBtn" class="btn btn-danger btn-sm">Leave</button>
       </div>
@@ -416,19 +411,19 @@
               <div class="browser-sync-tools">
                 <button type="button" id="browserAdBlockBtn" class="btn btn-accent btn-xs" title="Toggle In-App Ad Blocker for ad-free browsing">
                   <i class="wt-slot" data-icon="shield" data-icon-size="13"></i>
-                  <span>Ad Block On</span>
+                  <span>AdBlock On</span>
                 </button>
                 <button type="button" id="browserSyncNowBtn" class="btn btn-secondary btn-xs" title="Sync URL and playback time with room">
                   <i class="wt-slot" data-icon="sync" data-icon-size="13"></i>
-                  <span>Sync Now</span>
+                  <span>Sync</span>
                 </button>
                 <button type="button" id="browserOpenExternalBtn" class="btn btn-secondary btn-xs" title="Open current page in your default PC browser (Chrome/Edge) for signed-in accounts">
                   <i class="wt-slot" data-icon="globe" data-icon-size="13"></i>
-                  <span>Open in Browser</span>
+                  <span>Browser</span>
                 </button>
                 <button type="button" id="browserStreamTabBtn" class="btn btn-primary btn-xs" title="Broadcast this browser tab and audio live over WebRTC">
                   <i class="wt-slot" data-icon="broadcast" data-icon-size="13"></i>
-                  <span>Stream Tab Live</span>
+                  <span>Go Live</span>
                 </button>
               </div>
             </div>
@@ -611,25 +606,27 @@
                 <i class="wt-slot" data-icon="video-off" data-icon-size="14"></i>
                 <span>Cam Off</span>
               </button>
+              <span class="ctrl-divider" aria-hidden="true"></span>
               <button type="button" id="callShareBtn" class="ctrl-btn" title="Share Screen or App Window">
                 <i class="wt-slot" data-icon="display" data-icon-size="14"></i>
                 <span>Share</span>
               </button>
               <button type="button" id="callShareAudioBtn" class="ctrl-btn" title="Listen Together: Share only PC Audio / Music (no screen video)">
                 <i class="wt-slot" data-icon="headphones" data-icon-size="14"></i>
-                <span>PC Audio</span>
+                <span>Audio</span>
               </button>
               <button type="button" id="callShareFileBtn" class="ctrl-btn" title="Share any file with friends during the movie">
                 <i class="wt-slot" data-icon="paperclip" data-icon-size="14"></i>
-                <span>Send File</span>
+                <span>File</span>
               </button>
+              <span class="ctrl-divider" aria-hidden="true"></span>
               <button type="button" id="callAutoQualityBtn" class="ctrl-btn" title="Auto-Optimize video &amp; stream quality according to live network speed">
                 <i class="wt-slot" data-icon="gauge" data-icon-size="14"></i>
-                <span>Optimize</span>
+                <span>Auto</span>
               </button>
               <button type="button" id="callSettingsBtn" class="ctrl-btn" title="Video Quality &amp; Audio Settings">
                 <i class="wt-slot" data-icon="settings" data-icon-size="14"></i>
-                <span>Quality &amp; Audio</span>
+                <span>Settings</span>
               </button>
             </div>
 
@@ -647,11 +644,11 @@
             <div class="call-right-group">
               <button type="button" id="stageFsQuickBtn" class="btn btn-ghost btn-sm" title="Fullscreen Theater">
                 <i class="wt-slot" data-icon="fullscreen" data-icon-size="14"></i>
-                <span>Theater</span>
+                <span class="call-right-label">Theater</span>
               </button>
-              <button type="button" id="toggleSidebarBtn" class="btn btn-secondary btn-sm">
+              <button type="button" id="toggleSidebarBtn" class="btn btn-secondary btn-sm" title="Toggle Messages &amp; People panel">
                 <i class="wt-slot" data-icon="chat" data-icon-size="14"></i>
-                <span>Messages</span>
+                <span class="call-right-label">Chat</span>
                 <span id="chatUnreadBadge" class="unread-badge hidden">0</span>
               </button>
             </div>
@@ -716,7 +713,7 @@
               <input id="chatSharedFileInput" type="file" class="hidden" />
             </div>
             <div class="composer-input-row">
-              <textarea id="chatInput" rows="1" placeholder="iMessage..."></textarea>
+              <textarea id="chatInput" rows="1" placeholder="Message room..."></textarea>
               <button type="button" id="sendChatBtn" class="btn btn-primary send-circle-btn" title="Send" data-icon="send" data-icon-size="15"></button>
             </div>
           </div>
