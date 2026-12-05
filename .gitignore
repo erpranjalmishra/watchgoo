@@ -1,0 +1,23 @@
+# Dependencies & caches
+node_modules/
+npm-debug.log*
+*.log
+
+# Build outputs & installers
+dist/
+.installer-stage/
+
+# Android local config, caches, build outputs, and private signing keystores
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# OS artifacts
+.DS_Store
+Thumbs.db

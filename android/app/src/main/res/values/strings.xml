@@ -1,0 +1,75 @@
+<resources>
+    <string name="app_name" translatable="false">WatchTogether</string>
+    <string name="widget_description">Control WatchTogether music &amp; cinema playback from your Home Screen</string>
+    <string name="brand_subtitle">Host or Join Cinema, Music &amp; Calls</string>
+
+    <string name="btn_widget">Widget</string>
+    <string name="btn_guide">Guide</string>
+    <string name="btn_reset">Reset</string>
+    <string name="btn_paste">Paste</string>
+    <string name="btn_scan">Scan</string>
+    <string name="btn_lobby">Lobby</string>
+    <string name="btn_media">Media</string>
+    <string name="btn_share">Share</string>
+    <string name="btn_hifi" translatable="false">Hi-Fi</string>
+    <string name="btn_land">Land</string>
+    <string name="btn_full">Full</string>
+    <string name="btn_reload">Reload</string>
+    <string name="btn_exit_full">Exit Full</string>
+    <string name="btn_close">Close</string>
+    <string name="btn_got_it">Got It</string>
+
+    <string name="label_profile_name">Your Profile Name</string>
+    <string name="hint_display_name">Enter your display name</string>
+
+    <string name="title_host_phone">Host Room on This Phone</string>
+    <string name="badge_wifi_hotspot">Wi-Fi / Hotspot</string>
+    <string name="desc_host_phone">Stream local phone movies/music or watch URLs with PC &amp; friends over Wi-Fi or Mobile Hotspot.</string>
+    <string name="hint_room_name">Room name (e.g. Movie Night)</string>
+    <string name="default_room_name">Phone Cinema</string>
+    <string name="hint_passcode_opt">Passcode (opt.)</string>
+    <string name="btn_start_host">Start Hosting Room</string>
+    <string name="status_live_placeholder" translatable="false">LIVE • CODE ------ • 0 joined</string>
+    <string name="placeholder_room_url" translatable="false">http://192.168.x.x:48900/?room=------</string>
+    <string name="btn_open_room">Open Room</string>
+    <string name="btn_pick_media">Pick Video/Audio</string>
+    <string name="btn_copy_link">Copy Link</string>
+    <string name="btn_stop_host">Stop Host</string>
+
+    <string name="title_join_room">Join by Internet Link or PC IP</string>
+    <string name="desc_join_room">Paste a WatchTogether link (https://...trycloudflare.com/?room=...) or local Wi-Fi URL.</string>
+    <string name="hint_invite_url" translatable="false">https://xxxx.trycloudflare.com/?room=ABC123</string>
+    <string name="btn_join_room">Join Watch Party</string>
+
+    <string name="title_file_share">Local File Sharing</string>
+    <string name="badge_wifi_direct">Wi-Fi Direct</string>
+    <string name="desc_file_share">Share movies, APKs, ZIPs, docs or photos over Wi-Fi/Hotspot without Internet — or let PC send files into your Downloads.</string>
+    <string name="btn_share_any_file">Share Any File</string>
+    <string name="btn_share_hub">Share Hub</string>
+    <string name="placeholder_files_url" translatable="false">http://192.168.x.x:48900/files</string>
+    <string name="empty_quick_share">No local files shared yet. Tap Share Any File to get an instant Wi-Fi download link.</string>
+
+    <string name="title_nearby_rooms">Nearby Rooms on Wi-Fi</string>
+    <string name="empty_nearby_rooms">Searching Wi-Fi / Hotspot for active WatchTogether rooms...</string>
+
+    <string name="title_pc_version">PC &amp; Desktop Version</string>
+    <string name="badge_github" translatable="false">GitHub</string>
+    <string name="desc_pc_version">Download the Windows PC app &amp; installer to stream browser tabs, movies, and PC audio to your phone.</string>
+    <string name="btn_download_pc_github">Download PC Version · github.com/erpranjalmishra/watchgoo</string>
+
+    <string name="creator_credit" translatable="false">Made with ❤️ by Pranjal Mishra · pranjalmishra.dev</string>
+    <string name="welcome_tagline">Shared Cinema · Studio Music · Calls · Files</string>
+    <string name="btn_enter_theater">Enter Theater</string>
+
+    <string name="title_guide">WatchTogether Guide</string>
+    <string name="guide_step_1">1. Host or Join on Wi-Fi / Hotspot\nTap Nearby Wi-Fi rooms or paste an Internet link to join PC/friends. Or set a Room Name under Host Room on This Phone, start hosting, and tap Pick Video/Audio to stream directly.</string>
+    <string name="guide_step_2">2. Starting Page Local File Sharing\nTap Share Any File on the starting page to generate instant Wi-Fi download links for APK, PDF, video or photos — or tap Share Hub (/files) so friends or PCs can download and send files to your Downloads.</string>
+    <string name="guide_step_3">3. Landscape, Fullscreen &amp; Background Play\nUse Land and Full in Theater for wide cinema view, and Chat to hide messages. Switch apps or lock screen anytime — audio &amp; WebSocket stay live, with -10s / Play / Pause / +10s controls on your Notification &amp; Lock Screen.</string>
+    <string name="guide_step_4">4. Hi-Fi Stereo Music, Home Widget &amp; Network Speed\nKeep Hi-Fi enabled in the top bar for headphones/Bluetooth music, or toggle Spkr / Ear during voice calls. Tap Widget at the top (or long-press your Home Screen -&gt; Widgets -&gt; WatchTogether) to control Play/Pause/-10s/+10s right from your Home Screen.</string>
+    <string name="guide_portfolio">Portfolio: pranjalmishra.dev · Built by Pranjal Mishra</string>
+
+    <string name="widget_default_subtitle">Ready · Tap to open</string>
+    <string name="widget_rew_desc">Rewind 10s</string>
+    <string name="widget_play_pause_desc">Play or Pause</string>
+    <string name="widget_fwd_desc">Forward 10s</string>
+</resources>

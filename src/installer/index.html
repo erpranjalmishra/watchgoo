@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WatchTogether Setup</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="installer-shell">
+    <!-- Custom Frameless Titlebar -->
+    <header class="titlebar">
+      <div class="titlebar-brand">
+        <img src="../../assets/icon.svg" alt="WatchTogether" class="mini-logo" />
+        <span>WatchTogether Setup</span>
+        <span class="ver-pill" id="installerVersionPill">v1.0.0</span>
+      </div>
+      <div class="titlebar-controls">
+        <button type="button" id="winMinBtn" class="win-btn" title="Minimize">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <button type="button" id="winCloseBtn" class="win-btn close" title="Close">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Step Progress Rail -->
+    <nav class="step-rail" aria-label="Setup Progress">
+      <div class="step-pill active" data-step-indicator="welcome"><span>1</span> Welcome</div>
+      <div class="step-line"></div>
+      <div class="step-pill" data-step-indicator="profile"><span>2</span> Profile</div>
+      <div class="step-line"></div>
+      <div class="step-pill" data-step-indicator="installing"><span>3</span> Install</div>
+      <div class="step-line"></div>
+      <div class="step-pill" data-step-indicator="done"><span>4</span> Ready</div>
+    </nav>
+
+    <!-- Main Glass Stage -->
+    <main class="stage">
+      <!-- STEP 1: WELCOME & OPTIONS -->
+      <section id="stepWelcome" class="step-panel active">
+        <div class="hero-emblem">
+          <div class="emblem-glow"></div>
+          <img src="../../assets/icon.svg" alt="WatchTogether Logo" class="hero-logo" />
+        </div>
+        <h1>Install WatchTogether</h1>
+        <p class="subtitle">Synchronized local &amp; internet movie theater with unsuppressed studio audio, HD video calls, and instant file sharing.</p>
+
+        <div class="options-card">
+          <div class="install-path-row">
+            <span class="row-label">Install Folder</span>
+            <div class="path-picker-group">
+              <code id="installDirText" class="path-code">%LocalAppData%\Programs\WatchTogether</code>
+              <button type="button" id="browseInstallDirBtn" class="btn btn-secondary btn-xs">Change...</button>
+            </div>
+          </div>
+          <div class="checks-grid">
+            <label class="apple-check">
+              <input type="checkbox" id="optStartMenu" checked />
+              <span>Add to Windows Start Menu</span>
+            </label>
+            <label class="apple-check">
+              <input type="checkbox" id="optDesktop" checked />
+              <span>Create Desktop shortcut</span>
+            </label>
+            <label class="apple-check">
+              <input type="checkbox" id="optAskPin" checked />
+              <span>Offer Pin to Taskbar after installation</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <span class="credit-note">Made with <span class="heart">&#10084;&#65039;</span> by <a href="https://pranjalmishra.dev" target="_blank" rel="noopener" class="creator-link" data-external-url="https://pranjalmishra.dev" title="Visit pranjalmishra.dev">Pranjal Mishra</a></span>
+          <button type="button" id="goProfileStepBtn" class="btn btn-primary">
+            <span>Personalize Profile</span>
+            <i class="wt-slot" data-icon="arrowRight" data-icon-size="14"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2: INITIAL USER PROFILE & PHOTO -->
+      <section id="stepProfile" class="step-panel">
+        <div class="profile-header-text">
+          <h2>Set Up Your Identity</h2>
+          <p class="subtitle">Remembered automatically on this PC for every WatchTogether room, video tile, and launch.</p>
+        </div>
+
+        <div class="profile-stage">
+          <button type="button" id="instAvatarBtn" class="avatar-picker-ring" title="Choose profile photo">
+            <div id="instAvatarPreview" class="avatar-circle-lg">H</div>
+            <span class="avatar-cam-dot"><i class="wt-slot" data-icon="camera" data-icon-size="15"></i></span>
+          </button>
+          <div class="avatar-actions">
+            <button type="button" id="instChoosePhotoBtn" class="btn btn-secondary btn-sm">
+              <i class="wt-slot" data-icon="upload" data-icon-size="13"></i>
+              <span>Choose Photo</span>
+            </button>
+            <button type="button" id="instRemovePhotoBtn" class="btn btn-ghost btn-sm hidden">Remove Photo</button>
+          </div>
+          <input id="instAvatarFileInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div class="profile-form-card">
+          <div class="field-group">
+            <label for="instNameInput">Your Name</label>
+            <input id="instNameInput" type="text" maxlength="28" placeholder="Enter your name" value="Host" />
+          </div>
+          <div class="field-group">
+            <label>Profile Accent</label>
+            <div id="instColorSwatches" class="swatches-row">
+              <button type="button" class="swatch active" data-color="#0a84ff" style="background:#0a84ff"></button>
+              <button type="button" class="swatch" data-color="#5e5ce6" style="background:#5e5ce6"></button>
+              <button type="button" class="swatch" data-color="#ff375f" style="background:#ff375f"></button>
+              <button type="button" class="swatch" data-color="#ff9f0a" style="background:#ff9f0a"></button>
+              <button type="button" class="swatch" data-color="#30d158" style="background:#30d158"></button>
+              <button type="button" class="swatch" data-color="#64d2ff" style="background:#64d2ff"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" id="backToWelcomeBtn" class="btn btn-ghost">
+            <i class="wt-slot" data-icon="arrowLeft" data-icon-size="14"></i>
+            <span>Back</span>
+          </button>
+          <button type="button" id="startInstallBtn" class="btn btn-primary">
+            <i class="wt-slot" data-icon="download" data-icon-size="14"></i>
+            <span>Install Now</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 3: INSTALLING PROGRESS -->
+      <section id="stepInstalling" class="step-panel">
+        <div class="installing-center">
+          <div class="spinner-ring-wrap">
+            <div class="spinner-ring"></div>
+            <img src="../../assets/icon.svg" alt="WatchTogether" class="spinner-logo" />
+          </div>
+          <h2>Installing WatchTogether...</h2>
+          <p id="installStatusText" class="subtitle">Preparing application package...</p>
+          <div class="progress-track">
+            <div id="installProgressBar" class="progress-fill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="installPercentText">0%</span>
+            <span id="installErrorText" class="error-inline hidden"></span>
+          </div>
+          <button type="button" id="retryInstallBtn" class="btn btn-secondary hidden" style="margin-top:12px;">Retry Installation</button>
+        </div>
+      </section>
+
+      <!-- STEP 4: COMPLETE & ASK TO PIN TO TASKBAR -->
+      <section id="stepDone" class="step-panel">
+        <div class="done-header">
+          <div id="doneUserAvatar" class="done-avatar">H</div>
+          <div>
+            <div class="done-badge">
+              <i class="wt-slot" data-icon="check" data-icon-size="13"></i>
+              <span>Installed Successfully</span>
+            </div>
+            <h2 id="doneHeadline">WatchTogether is Ready!</h2>
+            <p id="doneSubtext" class="subtitle">Added to Start Menu &amp; Desktop and registered in Windows Apps.</p>
+          </div>
+        </div>
+
+        <div id="finishPinCard" class="pin-ask-card">
+          <div class="pin-ask-left">
+            <div class="pin-icon-box"><i class="wt-slot" data-icon="pin" data-icon-size="18"></i></div>
+            <div>
+              <strong>Pin WatchTogether to Your Taskbar?</strong>
+              <p id="pinFeedbackText">Keep WatchTogether 1 click away alongside your Start Menu &amp; Desktop icons.</p>
+            </div>
+          </div>
+          <button type="button" id="instPinTaskbarBtn" class="btn btn-secondary btn-sm">
+            <i class="wt-slot" data-icon="pin" data-icon-size="13"></i>
+            <span>Pin to Taskbar</span>
+          </button>
+        </div>
+
+        <div class="shortcuts-summary" id="shortcutsSummaryRow">
+          <span class="summary-chip" id="chipStartMenu"><i class="wt-slot" data-icon="check" data-icon-size="12"></i> Start Menu</span>
+          <span class="summary-chip" id="chipDesktop"><i class="wt-slot" data-icon="check" data-icon-size="12"></i> Desktop Shortcut</span>
+          <span class="summary-chip"><i class="wt-slot" data-icon="user" data-icon-size="12"></i> <span id="chipProfileName">Profile Saved</span></span>
+        </div>
+
+        <div class="step-footer">
+          <button type="button" id="closeDoneBtn" class="btn btn-ghost">Close</button>
+          <button type="button" id="launchAppBtn" class="btn btn-primary">
+            <i class="wt-slot" data-icon="rocket" data-icon-size="14"></i>
+            <span>Launch WatchTogether</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../shared/svgIcons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

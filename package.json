@@ -1,0 +1,28 @@
+{
+  "name": "watchtogether",
+  "version": "1.0.0",
+  "description": "WatchTogether — Desktop PC watch-party app for synchronized web co-browsing, local movie streaming, screen sharing, video calls, and live chat",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "build:win": "node scripts/build-win.js",
+    "build:installer": "node scripts/build-installer.js",
+    "build:apk": "node scripts/build-apk.js",
+    "build:aab": "node scripts/build-apk.js --aab",
+    "build:android": "node scripts/build-apk.js --all",
+    "relay": "node scripts/relay-server.js"
+  },
+  "author": "WatchTogether",
+  "license": "MIT",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.6.1",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.6"
+  }
+}

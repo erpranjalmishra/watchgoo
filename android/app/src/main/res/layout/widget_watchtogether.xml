@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="8dp">
+
+    <ImageView
+        android:id="@+id/widgetAppIcon"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:contentDescription="@string/app_name"
+        android:scaleType="centerCrop"
+        android:src="@mipmap/ic_launcher" />
+
+    <LinearLayout
+        android:id="@+id/widgetInfoArea"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="6dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widgetTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/app_name"
+            android:textColor="#F5F5F7"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widgetSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/widget_default_subtitle"
+            android:textColor="#9E9EA8"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/widgetRewBtn"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/widget_rew_desc"
+        android:padding="6dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_wt_rew" />
+
+    <ImageButton
+        android:id="@+id/widgetPlayPauseBtn"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginHorizontal="4dp"
+        android:background="@drawable/bg_widget_play"
+        android:contentDescription="@string/widget_play_pause_desc"
+        android:padding="9dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_wt_play" />
+
+    <ImageButton
+        android:id="@+id/widgetFwdBtn"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/widget_fwd_desc"
+        android:padding="6dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_wt_fwd" />
+</LinearLayout>

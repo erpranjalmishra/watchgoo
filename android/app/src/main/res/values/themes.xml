@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.WatchTogether" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/wt_primary</item>
+        <item name="colorSecondary">@color/wt_accent</item>
+        <item name="android:windowBackground">@color/wt_bg_deep</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

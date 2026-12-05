@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <title>WatchTogether</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div id="welcomeSplashOverlay" class="welcome-splash">
+    <div class="welcome-aurora" aria-hidden="true"></div>
+    <div class="welcome-aurora-secondary" aria-hidden="true"></div>
+    <div class="welcome-stage">
+      <div class="welcome-emblem-wrap">
+        <div class="welcome-halo-outer" aria-hidden="true"></div>
+        <div class="welcome-halo-inner" aria-hidden="true"></div>
+        <div class="welcome-emblem-ring">
+          <div class="welcome-emblem-card">
+            <img src="/icon-512.png" alt="WatchTogether" class="welcome-logo-img" />
+            <div class="welcome-sheen" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <h1 class="welcome-title">WatchTogether</h1>
+      <p class="welcome-tagline">Shared Cinema · Lossless Audio · File Sharing</p>
+      <div class="welcome-credit">
+        <span>Made with</span>
+        <span class="welcome-heart" aria-label="love">&#10084;&#65039;</span>
+        <span>by <a href="https://pranjalmishra.dev" target="_blank" rel="noopener" class="creator-link" data-external-url="https://pranjalmishra.dev">Pranjal Mishra</a></span>
+      </div>
+      <div class="welcome-progress-track">
+        <div class="welcome-progress-bar"></div>
+      </div>
+      <button type="button" id="welcomeContinueBtn" class="welcome-skip-btn">Continue</button>
+    </div>
+  </div>
+
+  <section id="webJoinView" class="join-view">
+    <div class="join-card">
+      <div class="brand-row">
+        <div class="logo"><img src="/icon-192.png" alt="WatchTogether" class="brand-logo-img" /></div>
+        <div>
+          <h1 id="webRoomTitle">WatchTogether Room</h1>
+          <p id="webRoomMeta" class="muted">Watch cinema together on live video call and Messages</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="webNameInput">Display Name</label>
+        <input id="webNameInput" type="text" maxlength="28" value="Friend" placeholder="Enter your name" />
+      </div>
+
+      <div id="webPasscodeRow" class="field hidden">
+        <label for="webPasscodeInput">Room Passcode</label>
+        <input id="webPasscodeInput" type="password" maxlength="24" placeholder="Enter passcode" />
+      </div>
+
+      <div class="toggles-row">
+        <button type="button" id="webJoinMicBtn" class="btn btn-secondary">
+          <i class="wt-slot" data-icon="mic-off" data-icon-size="15"></i>
+          <span>Mic Off</span>
+        </button>
+        <button type="button" id="webJoinCamBtn" class="btn btn-secondary">
+          <i class="wt-slot" data-icon="video-off" data-icon-size="15"></i>
+          <span>Camera Off</span>
+        </button>
+      </div>
+
+      <div id="webHttpCameraCard" class="http-upgrade-banner hidden">
+        <span id="webHttpCameraText">Wi-Fi HTTP links need a quick HTTPS upgrade in browsers to unlock Camera &amp; Mic.</span>
+        <button type="button" id="webHttpUpgradeBtn" class="btn btn-accent btn-xs">Unlock Cam &amp; Mic (HTTPS)</button>
+      </div>
+
+      <button type="button" id="webJoinSubmitBtn" class="btn btn-primary btn-full">
+        <i class="wt-slot" data-icon="play" data-icon-size="15"></i>
+        <span>Join Watch Party</span>
+      </button>
+      <div class="join-footer-row">
+        <div class="join-credit">
+          Made with <span class="welcome-heart">&#10084;&#65039;</span> by <a href="https://pranjalmishra.dev" target="_blank" rel="noopener" class="creator-link" data-external-url="https://pranjalmishra.dev">Pranjal Mishra</a>
+          · <a href="https://github.com/erpranjalmishra/watchgoo" target="_blank" rel="noopener" class="creator-link" data-external-url="https://github.com/erpranjalmishra/watchgoo">Download PC &amp; APK (GitHub)</a>
+        </div>
+        <button type="button" id="webJoinGuideBtn" class="btn btn-secondary btn-xs">
+          <i class="wt-slot" data-icon="help" data-icon-size="12"></i>
+          <span>Guide</span>
+        </button>
+      </div>
+    </div>
+    <div id="webRemoteAudioBin" class="sr-audio-bin" aria-hidden="true"></div>
+  </section>
+
+  <section id="webTheaterView" class="theater-view hidden">
+    <header class="topbar">
+      <div class="brand-mini">
+        <span class="logo-sm"><img src="/icon-192.png" alt="WT" class="brand-logo-img" /></span>
+        <strong id="theaterRoomTitle">Watch Party</strong>
+        <span id="theaterRoomCode" class="badge">------</span>
+      </div>
+      <div class="topbar-right">
+        <span id="webNetPill" class="net-pill" title="Live network speed and latency">
+          <span id="webNetDot" class="net-dot"></span>
+          <i class="wt-slot" data-icon="activity" data-icon-size="12"></i>
+          <span id="webNetText">0 kbps · -- ms</span>
+        </span>
+        <button type="button" id="webResumeMovieBtn" class="btn btn-accent btn-sm hidden" title="Resume loaded room movie">
+          <i class="wt-slot" data-icon="play" data-icon-size="12"></i>
+          <span>Resume Movie</span>
+        </button>
+        <button type="button" id="webAdminBtn" class="btn btn-secondary btn-sm" title="Participants &amp; Host Admin Controls">
+          <i class="wt-slot" data-icon="people" data-icon-size="13"></i>
+          <span>People</span>
+        </button>
+        <button type="button" id="webCopyLinkBtn" class="btn btn-secondary btn-sm">
+          <i class="wt-slot" data-icon="copy" data-icon-size="13"></i>
+          <span>Copy Link</span>
+        </button>
+        <button type="button" id="webShareVideoBtn" class="btn btn-secondary btn-sm">
+          <i class="wt-slot" data-icon="film" data-icon-size="13"></i>
+          <span>Share Video</span>
+        </button>
+        <input type="file" id="webVideoFileInput" accept="video/*,audio/*,.mp4,.mkv,.webm,.mov,.m4v,.mp3,.m4a,.wav,.flac,.ogg" class="hidden" />
+        <button type="button" id="webShareScreenBtn" class="btn btn-secondary btn-sm">
+          <i class="wt-slot" data-icon="display" data-icon-size="13"></i>
+          <span>Share Screen</span>
+        </button>
+        <button type="button" id="webToggleChatBtn" class="btn btn-secondary btn-sm" title="Show or hide chat">
+          <i class="wt-slot" data-icon="chat" data-icon-size="13"></i>
+          <span>Chat</span>
+        </button>
+        <button type="button" id="webStageExpandBtn" class="btn btn-secondary btn-sm" title="Toggle theater fullscreen">
+          <i class="wt-slot" data-icon="fullscreen" data-icon-size="13"></i>
+          <span>Full</span>
+        </button>
+        <button type="button" id="webTheaterGuideBtn" class="btn btn-secondary btn-sm" title="Quick Guide">
+          <i class="wt-slot" data-icon="help" data-icon-size="13"></i>
+          <span>Guide</span>
+        </button>
+        <button type="button" id="webLeaveBtn" class="btn btn-danger btn-sm">Leave</button>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <div class="stage-col">
+        <div id="webStageArea" class="stage-box">
+          <div id="webIdleState" class="stage-idle">
+            <div class="idle-well" data-icon="film" data-icon-size="24"></div>
+            <h2>Waiting for Host to start playback</h2>
+            <p class="muted">Turn on your microphone or camera, share a video file in full quality, or message the room.</p>
+          </div>
+
+          <div id="webLocalVideoWrap" class="stage-video hidden">
+            <div class="stage-caption">
+              <span id="webLocalCaption">Movie</span>
+              <div class="stage-stream-tools">
+                <button type="button" id="webLocalSubBtn" class="btn btn-secondary btn-xs" title="Load SRT/VTT Subtitles" data-icon="subtitles" data-icon-size="12"></button>
+                <input type="file" id="webSubFileInput" accept=".srt,.vtt,text/vtt,application/x-subrip" class="hidden" />
+                <button type="button" id="webLocalFsBtn" class="btn btn-secondary btn-xs" title="Fullscreen" data-icon="fullscreen" data-icon-size="12"></button>
+              </div>
+            </div>
+            <video id="webLocalPlayer" playsinline preload="auto">
+              <track id="webSubTrack" kind="subtitles" label="Subtitles" default />
+            </video>
+            <div id="webLocalTransport" class="player-transport">
+              <button type="button" id="webLocalPlayBtn" class="transport-btn transport-btn-main" title="Play / Pause" data-icon="play" data-icon-size="14"></button>
+              <button type="button" id="webLocalRewBtn" class="transport-btn" title="Back 10s" data-icon="rewind" data-icon-size="13"></button>
+              <input id="webLocalSeekRange" type="range" class="transport-seek" min="0" max="1000" step="1" value="0" aria-label="Seek video" />
+              <span id="webLocalTimeText" class="transport-time">0:00 / 0:00</span>
+              <button type="button" id="webLocalFwdBtn" class="transport-btn" title="Forward 10s" data-icon="forward" data-icon-size="13"></button>
+              <button type="button" id="webLocalMuteBtn" class="transport-btn" title="Mute / Unmute" data-icon="volume" data-icon-size="13"></button>
+            </div>
+          </div>
+
+          <div id="webStreamWrap" class="stage-video hidden">
+            <div class="stage-caption">
+              <span id="webStreamCaption">Live Stream</span>
+              <div class="stage-stream-tools">
+                <button type="button" id="webStreamPlayBtn" class="btn btn-secondary btn-xs" title="Play / Pause Stream" data-icon="pause" data-icon-size="12"></button>
+                <i class="wt-slot" data-icon="volume" data-icon-size="12"></i>
+                <input id="webStreamVolRange" type="range" min="0" max="1" step="0.05" value="1" title="Stream / Music Volume" />
+                <button type="button" id="webStageFsBtn" class="btn btn-secondary btn-xs" title="Fullscreen" data-icon="fullscreen" data-icon-size="12"></button>
+              </div>
+            </div>
+            <div class="web-stream-stage">
+              <video id="webStreamPlayer" autoplay playsinline></video>
+              <div id="webMusicVisual" class="web-music-visual hidden">
+                <div class="web-music-badge"><i class="wt-slot" data-icon="headphones" data-icon-size="28"></i></div>
+                <strong id="webMusicTitle">Listening Together · PC Audio</strong>
+                <p>Streaming 48kHz stereo system audio with zero video overhead.</p>
+                <div class="music-eq-bars" aria-hidden="true">
+                  <span class="music-eq-bar"></span>
+                  <span class="music-eq-bar"></span>
+                  <span class="music-eq-bar"></span>
+                  <span class="music-eq-bar"></span>
+                  <span class="music-eq-bar"></span>
+                </div>
+                <button type="button" id="webMusicUnmuteBtn" class="btn btn-primary btn-sm hidden">
+                  <i class="wt-slot" data-icon="volume" data-icon-size="13"></i>
+                  <span>Tap to Listen</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="webCobrowseWrap" class="stage-cobrowse hidden">
+            <div class="cobrowse-notice">
+              <span><i class="wt-slot" data-icon="globe" data-icon-size="14"></i> Host opened: <strong id="webCobrowseUrlText"></strong></span>
+              <a id="webCobrowseOpenLink" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-xs">Open Tab</a>
+            </div>
+            <iframe id="webCobrowseFrame" class="cobrowse-iframe" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; encrypted-media"></iframe>
+            <div id="webCobrowseFallback" class="stage-idle hidden">
+              <div class="idle-well" data-icon="globe" data-icon-size="24"></div>
+              <h3>Website Opened by Host</h3>
+              <p class="muted">External websites block direct iframe embedding. Tap <strong>Open Tab</strong> above, join in the Desktop App, or ask the Host to click <strong>Stream Tab Live</strong>.</p>
+            </div>
+          </div>
+
+          <div id="webReactionLayer" class="reaction-layer"></div>
+          <button type="button" id="webExitExpandBtn" class="stage-exit-expand hidden" title="Exit expanded stage">
+            <i class="wt-slot" data-icon="close" data-icon-size="13"></i>
+            <span>Exit Full</span>
+          </button>
+        </div>
+
+        <div class="call-bar">
+          <div id="webCallTiles" class="call-tiles"></div>
+          <div class="controls-strip">
+            <div class="ctrl-group">
+              <button type="button" id="webMicBtn" class="btn btn-secondary btn-sm">
+                <i class="wt-slot" data-icon="mic-off" data-icon-size="14"></i>
+                <span>Mic Off</span>
+              </button>
+              <button type="button" id="webMusicModeBtn" class="btn btn-accent btn-sm" title="Cycle Music Safe / Studio Raw / Voice Filter (prevents instrument suppression)">
+                <i class="wt-slot" data-icon="music" data-icon-size="14"></i>
+                <span>Music Safe</span>
+              </button>
+              <button type="button" id="webDuckBtn" class="btn btn-secondary btn-sm" title="Lower movie/music volume when anyone speaks (ignores background noise)">
+                <i class="wt-slot" data-icon="volume" data-icon-size="14"></i>
+                <span>Duck Off</span>
+              </button>
+              <button type="button" id="webEnableAudioBtn" class="btn btn-accent btn-sm hidden" title="Tap to unmute incoming call voices">
+                <i class="wt-slot" data-icon="headphones" data-icon-size="14"></i>
+                <span>Enable Audio</span>
+              </button>
+              <button type="button" id="webCamBtn" class="btn btn-secondary btn-sm">
+                <i class="wt-slot" data-icon="video-off" data-icon-size="14"></i>
+                <span>Cam Off</span>
+              </button>
+              <button type="button" id="webFlipCamBtn" class="btn btn-secondary btn-sm hidden" title="Switch Front / Back Camera">
+                <i class="wt-slot" data-icon="camera" data-icon-size="14"></i>
+                <span>Flip</span>
+              </button>
+              <select id="webCallQualitySelect" class="btn btn-secondary btn-sm" title="Video Call &amp; Network Quality">
+                <option value="auto" selected>Auto Speed</option>
+                <option value="low">240p Saver</option>
+                <option value="sd">360p Balanced</option>
+                <option value="hd">720p HD</option>
+                <option value="fhd">1080p HD</option>
+              </select>
+            </div>
+            <div class="react-strip">
+              <button type="button" class="react-btn" data-reaction="laugh" data-reaction-icon="laugh" title="Laugh"></button>
+              <button type="button" class="react-btn" data-reaction="love" data-reaction-icon="love" title="Love"></button>
+              <button type="button" class="react-btn" data-reaction="wow" data-reaction-icon="wow" title="Mind Blown"></button>
+              <button type="button" class="react-btn" data-reaction="fire" data-reaction-icon="fire" title="Fire"></button>
+              <button type="button" class="react-btn" data-reaction="popcorn" data-reaction-icon="popcorn" title="Cinema"></button>
+              <button type="button" class="react-btn" data-reaction="thumbsUp" data-reaction-icon="thumbsUp" title="Nice"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="chat-col">
+        <div class="chat-head">
+          <i class="wt-slot" data-icon="chat" data-icon-size="14"></i>
+          <span>Messages (<span id="webPeopleCount">1</span>)</span>
+        </div>
+        <div id="webChatList" class="chat-list"></div>
+        <div id="webTypingText" class="typing-line hidden"></div>
+        <div class="chat-input-bar">
+          <button type="button" id="webAttachFileBtn" class="btn btn-secondary btn-sm" title="Share any file to room" data-icon="paperclip" data-icon-size="14"></button>
+          <input id="webAnyFileInput" type="file" class="hidden" />
+          <button type="button" id="webSpoilerBtn" class="btn btn-secondary btn-sm" title="Spoiler" data-icon="eye-off" data-icon-size="14"></button>
+          <input id="webChatInput" type="text" placeholder="iMessage..." />
+          <button type="button" id="webSendChatBtn" class="btn btn-primary send-pill-btn" data-icon="send" data-icon-size="14"></button>
+        </div>
+      </aside>
+    </div>
+    <div id="webRemoteAudioBin" class="sr-audio-bin" aria-hidden="true"></div>
+  </section>
+
+  <!-- Web & Phone Quick Guide Modal -->
+  <div id="webGuideModal" class="web-modal-backdrop hidden">
+    <div class="web-guide-card">
+      <div class="web-guide-head">
+        <h3><i class="wt-slot" data-icon="help" data-icon-size="16"></i> WatchTogether Quick Guide</h3>
+        <button type="button" id="webCloseGuideBtn" class="btn btn-secondary btn-xs" data-icon="close" data-icon-size="13" title="Close"></button>
+      </div>
+      <div class="web-guide-list">
+        <div class="web-guide-item">
+          <strong>1. Fullscreen, Landscape &amp; Chat</strong>
+          <p>Tap <strong>Full</strong> for edge-to-edge theater mode or rotate your phone horizontally. Use <strong>Chat</strong> in the top bar to show or hide messages so movies fill the whole width.</p>
+        </div>
+        <div class="web-guide-item">
+          <strong>2. Background Play &amp; Notification Controls</strong>
+          <p>In the Android APK, you can switch apps or lock your screen while music or movies keep playing smoothly. Control <strong>Play / Pause / -10s / +10s</strong> from your notification shade or lock screen.</p>
+        </div>
+        <div class="web-guide-item">
+          <strong>3. Music Safe &amp; Auto Speed</strong>
+          <p>Tap <strong>Music Safe</strong> / <strong>Studio Raw</strong> so singing &amp; instruments aren't suppressed. Select <strong>Auto Speed</strong> and watch live network speeds in the top bar.</p>
+        </div>
+        <div class="web-guide-item">
+          <strong>4. Share Videos &amp; Files</strong>
+          <p>Tap <strong>Share Video</strong> to stream phone videos/audio in full quality, or use the chat <strong>Paperclip</strong> to send any file to everyone in the room.</p>
+        </div>
+      </div>
+      <div class="web-guide-footer">
+        <span>By <a href="https://pranjalmishra.dev" target="_blank" rel="noopener" class="creator-link" data-external-url="https://pranjalmishra.dev">Pranjal Mishra</a> · pranjalmishra.dev</span>
+        <button type="button" id="webGuideOkBtn" class="btn btn-primary btn-xs">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Room Participants & Host Admin Modal -->
+  <div id="webAdminModal" class="web-modal-backdrop hidden">
+    <div class="web-guide-card web-admin-card">
+      <div class="web-guide-head">
+        <h3><i class="wt-slot" data-icon="people" data-icon-size="16"></i> <span id="webAdminModalTitle">People &amp; Host Admin</span></h3>
+        <button type="button" id="webCloseAdminBtn" class="btn btn-secondary btn-xs" data-icon="close" data-icon-size="13" title="Close"></button>
+      </div>
+      <div id="webHostControlsBar" class="web-admin-actions hidden">
+        <button type="button" id="webAdminMuteAllBtn" class="btn btn-secondary btn-xs">
+          <i class="wt-slot" data-icon="mic-off" data-icon-size="12"></i>
+          <span>Mute All</span>
+        </button>
+        <button type="button" id="webAdminHostLockBtn" class="btn btn-secondary btn-xs">
+          <i class="wt-slot" data-icon="unlock" data-icon-size="12"></i>
+          <span>Playback Open</span>
+        </button>
+        <button type="button" id="webAdminEntryLockBtn" class="btn btn-secondary btn-xs">
+          <i class="wt-slot" data-icon="unlock" data-icon-size="12"></i>
+          <span>Room Open</span>
+        </button>
+        <button type="button" id="webAdminClearStageBtn" class="btn btn-danger btn-xs">
+          <i class="wt-slot" data-icon="stop" data-icon-size="12"></i>
+          <span>Clear Stage</span>
+        </button>
+      </div>
+      <div id="webPeopleList" class="web-people-list"></div>
+      <div class="web-guide-footer">
+        <span id="webAdminHintText">Live participants in this WatchTogether room</span>
+        <button type="button" id="webAdminDoneBtn" class="btn btn-primary btn-xs">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/shared/svgIcons.js"></script>
+  <script src="/shared/rtcRoomClient.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

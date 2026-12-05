@@ -1,0 +1,12 @@
+<resources>
+    <color name="wt_bg_deep">#07080D</color>
+    <color name="wt_bg_panel">#161820</color>
+    <color name="wt_bg_elevated">#22242C</color>
+    <color name="wt_primary">#0A84FF</color>
+    <color name="wt_indigo">#5E5CE6</color>
+    <color name="wt_accent">#30D158</color>
+    <color name="wt_green">#30D158</color>
+    <color name="wt_danger">#FF453A</color>
+    <color name="wt_text_main">#F5F5F7</color>
+    <color name="wt_text_muted">#9E9EA8</color>
+</resources>

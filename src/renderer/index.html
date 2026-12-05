@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WatchTogether</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ==================== ANIMATED WELCOME SPLASH ==================== -->
+  <div id="welcomeSplashOverlay" class="welcome-splash">
+    <div class="welcome-aurora" aria-hidden="true"></div>
+    <div class="welcome-aurora-secondary" aria-hidden="true"></div>
+    <div class="welcome-stage">
+      <div class="welcome-emblem-wrap">
+        <div class="welcome-halo-outer" aria-hidden="true"></div>
+        <div class="welcome-halo-inner" aria-hidden="true"></div>
+        <div class="welcome-emblem-ring">
+          <div class="welcome-emblem-card">
+            <img src="../../assets/icon.svg" alt="WatchTogether Logo" class="welcome-logo-img" />
+            <div class="welcome-sheen" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <h1 class="welcome-title">WatchTogether</h1>
+      <p class="welcome-tagline">Synchronized Cinema · Lossless Audio · Video Call &amp; File Sharing</p>
+      <div class="welcome-credit">
+        <span>Made with</span>
+        <span class="welcome-heart" aria-label="love">&#10084;&#65039;</span>
+        <span>by <a href="https://pranjalmishra.dev" target="_blank" rel="noopener" class="creator-link" data-external-url="https://pranjalmishra.dev" title="Visit pranjalmishra.dev">Pranjal Mishra</a></span>
+      </div>
+      <div class="welcome-progress-track">
+        <div class="welcome-progress-bar"></div>
+      </div>
+      <button type="button" id="welcomeContinueBtn" class="welcome-skip-btn">Enter Theater</button>
+    </div>
+  </div>
+
+  <!-- ==================== LOBBY VIEW ==================== -->
+  <section id="lobbyView" class="lobby-view">
+    <header class="lobby-header">
+      <div class="brand">
+        <div class="brand-logo"><img src="../../assets/icon.svg" alt="WatchTogether" class="brand-logo-img" /></div>
+        <div>
+          <h1>WatchTogether</h1>
+          <p class="brand-sub">Shared cinema, live browser sync, lossless audio, and private calls</p>
+        </div>
+      </div>
+      <div class="lobby-badges">
+        <span class="pill-badge"><i class="wt-slot" data-icon="globe" data-icon-size="13"></i> Co-Browser</span>
+        <span class="pill-badge"><i class="wt-slot" data-icon="film" data-icon-size="13"></i> Local Cinema</span>
+        <span class="pill-badge"><i class="wt-slot" data-icon="display" data-icon-size="13"></i> Screen Stream</span>
+        <span class="pill-badge"><i class="wt-slot" data-icon="music" data-icon-size="13"></i> Studio Audio</span>
+        <span id="lobbyVersionBadge" class="pill-badge pill-ver">v1.0.0</span>
+        <button type="button" id="lobbyGuideBtn" class="btn btn-secondary btn-xs" title="Quick Guide for PC &amp; Phone">
+          <i class="wt-slot" data-icon="help" data-icon-size="12"></i>
+          <span>Guide</span>
+        </button>
+        <button type="button" id="lobbyResetAppBtn" class="btn btn-ghost btn-xs" title="Reset WatchTogether profile, cache &amp; settings">
+          <i class="wt-slot" data-icon="refresh" data-icon-size="12"></i>
+          <span>Reset App</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="lobby-grid">
+      <!-- Left: Profile + Camera/Mic Check -->
+      <div class="glass-card lobby-profile-card">
+        <h2>Profile &amp; Media Check</h2>
+
+        <div class="lobby-identity-row">
+          <button type="button" id="lobbyAvatarEditBtn" class="avatar-upload-btn" title="Choose profile photo">
+            <span class="lobby-mini-avatar" id="lobbyMiniAvatar">H</span>
+            <span class="avatar-camera-badge"><i class="wt-slot" data-icon="camera" data-icon-size="11"></i></span>
+          </button>
+          <div class="lobby-identity-fields">
+            <div class="form-row">
+              <label for="displayNameInput">Display Name</label>
+              <input id="displayNameInput" type="text" maxlength="28" placeholder="Enter your name" value="Host" />
+            </div>
+            <div class="lobby-photo-actions">
+              <button type="button" id="lobbyChoosePhotoBtn" class="btn btn-secondary btn-xs">
+                <i class="wt-slot" data-icon="camera" data-icon-size="12"></i>
+                <span>Choose Photo</span>
+              </button>
+              <button type="button" id="lobbyRemovePhotoBtn" class="btn btn-ghost btn-xs hidden">Remove</button>
+            </div>
+          </div>
+          <input id="lobbyAvatarFileInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div class="form-row">
+          <label>Avatar Accent</label>
+          <div id="colorSwatches" class="color-swatches">
+            <button type="button" class="swatch active" data-color="#0a84ff" style="background:#0a84ff"></button>
+            <button type="button" class="swatch" data-color="#5e5ce6" style="background:#5e5ce6"></button>
+            <button type="button" class="swatch" data-color="#ff375f" style="background:#ff375f"></button>
+            <button type="button" class="swatch" data-color="#ff9f0a" style="background:#ff9f0a"></button>
+            <button type="button" class="swatch" data-color="#30d158" style="background:#30d158"></button>
+            <button type="button" class="swatch" data-color="#64d2ff" style="background:#64d2ff"></button>
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <video id="lobbyPreviewVideo" autoplay muted playsinline></video>
+          <div id="lobbyPreviewPlaceholder" class="preview-placeholder">
+            <span class="preview-avatar" id="lobbyPreviewAvatar">H</span>
+            <p id="lobbyPreviewStatus">Camera Off</p>
+          </div>
+          <div class="mic-meter-wrap" title="Microphone input level">
+            <div id="lobbyMicLevel" class="mic-meter-fill"></div>
+          </div>
+        </div>
+
+        <div class="preview-controls">
+          <button type="button" id="lobbyToggleCamBtn" class="btn btn-secondary">
+            <i class="wt-slot" data-icon="video-off" data-icon-size="15"></i>
+            <span>Camera Off</span>
+          </button>
+          <button type="button" id="lobbyToggleMicBtn" class="btn btn-secondary">
+            <i class="wt-slot" data-icon="mic-off" data-icon-size="15"></i>
+            <span>Mic Off</span>
+          </button>
+        </div>
+
+        <div class="device-selects">
+          <div class="form-row compact">
+            <label for="lobbyCamSelect">Camera</label>
+            <select id="lobbyCamSelect"></select>
+          </div>
+          <div class="form-row compact">
+            <label for="lobbyMicSelect">Microphone</label>
+            <select id="lobbyMicSelect"></select>
+          </div>
+        </div>
+
+        <div id="lobbyDeviceAlert" class="device-alert hidden">
+          <p id="lobbyDeviceAlertText"></p>
+          <button type="button" id="lobbyOpenCamPrivacyBtn" class="btn btn-secondary btn-xs">Open Windows Camera Privacy</button>
+        </div>
+      </div>
+
+      <!-- Right: Host / Join / Direct P2P -->
+      <div class="glass-card lobby-connect-card">
+        <div class="tab-bar">
+          <button type="button" class="tab-btn active" data-lobby-tab="host">
+            <i class="wt-slot" data-icon="host" data-icon-size="14"></i>
+            <span>Host Room</span>
+          </button>
+          <button type="button" class="tab-btn" data-lobby-tab="join">
+            <i class="wt-slot" data-icon="join" data-icon-size="14"></i>
+            <span>Join Room</span>
+          </button>
+          <button type="button" class="tab-btn" data-lobby-tab="direct">
+            <i class="wt-slot" data-icon="bolt" data-icon-size="14"></i>
+            <span>Direct P2P</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Host -->
+        <div id="lobbyTabHost" class="lobby-tab-pane active">
+          <p class="hint-text">Create a private theater room on this PC. Invite friends via secure internet link, Wi-Fi, or desktop web link.</p>
+          <div class="form-row">
+            <label for="hostRoomNameInput">Room Name</label>
+            <input id="hostRoomNameInput" type="text" maxlength="50" value="Friday Movie Night" placeholder="e.g. Cinema Night" />
+          </div>
+          <div class="two-col">
+            <div class="form-row">
+              <label for="hostPasscodeInput">Passcode (Optional)</label>
+              <input id="hostPasscodeInput" type="password" maxlength="24" placeholder="Open room" />
+            </div>
+            <div class="form-row">
+              <label for="hostPortInput">Port</label>
+              <input id="hostPortInput" type="number" min="1024" max="65535" value="48900" />
+            </div>
+          </div>
+          <label class="checkbox-label internet-auto-opt">
+            <input id="hostAutoInternetCheckbox" type="checkbox" />
+            <span><strong>Create Shareable Internet Link</strong> automatically for long-distance friends</span>
+          </label>
+          <button type="button" id="startHostRoomBtn" class="btn btn-primary btn-lg">
+            <i class="wt-slot" data-icon="play" data-icon-size="15"></i>
+            <span>Start Watch Party</span>
+          </button>
+        </div>
+
+        <!-- Tab 2: Join -->
+        <div id="lobbyTabJoin" class="lobby-tab-pane">
+          <p class="hint-text">Paste an <strong>Internet Link</strong> (<code>https://...trycloudflare.com/?room=...</code>), local IP:port, or Relay URL.</p>
+          <div class="form-row">
+            <label for="joinInviteInput">Invite Link or Host IP:Port</label>
+            <input id="joinInviteInput" type="text" placeholder="https://xxxx.trycloudflare.com/?room=AB12CD or 192.168.1.42:48900" />
+          </div>
+          <div class="form-row">
+            <label for="joinPasscodeInput">Passcode (If Required)</label>
+            <input id="joinPasscodeInput" type="password" maxlength="24" placeholder="Optional passcode" />
+          </div>
+          <button type="button" id="joinRoomBtn" class="btn btn-primary btn-lg">
+            <i class="wt-slot" data-icon="join" data-icon-size="15"></i>
+            <span>Join Watch Party</span>
+          </button>
+
+          <div class="lan-rooms-section">
+            <div class="lan-rooms-header">
+              <span><i class="wt-slot" data-icon="wifi" data-icon-size="14"></i> Nearby Rooms on Wi-Fi</span>
+              <button type="button" id="refreshLanBtn" class="btn btn-ghost btn-xs">
+                <i class="wt-slot" data-icon="refresh" data-icon-size="13"></i>
+                <span>Refresh</span>
+              </button>
+            </div>
+            <div id="lanRoomsList" class="lan-rooms-list">
+              <div class="empty-lan">Searching local network for active WatchTogether rooms...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Direct Serverless P2P -->
+        <div id="lobbyTabDirect" class="lobby-tab-pane">
+          <p class="hint-text">Connect 1-on-1 over the internet with zero servers or port forwarding by exchanging a P2P token.</p>
+          <div class="direct-box">
+            <h4>Option A — Create Invitation Token</h4>
+            <button type="button" id="directCreateOfferBtn" class="btn btn-secondary">Generate Offer Token</button>
+            <textarea id="directOfferOut" rows="3" readonly placeholder="Generated Offer token will appear here"></textarea>
+            <div class="direct-row">
+              <button type="button" id="directCopyOfferBtn" class="btn btn-ghost btn-xs" disabled>Copy Offer</button>
+            </div>
+            <textarea id="directAnswerIn" rows="3" placeholder="Paste your friend's Answer token and click Connect"></textarea>
+            <button type="button" id="directConnectAnswerBtn" class="btn btn-primary" disabled>Connect with Answer</button>
+          </div>
+          <hr class="divider" />
+          <div class="direct-box">
+            <h4>Option B — Accept Offer Token</h4>
+            <textarea id="directOfferIn" rows="3" placeholder="Paste your friend's Offer token here"></textarea>
+            <button type="button" id="directAcceptOfferBtn" class="btn btn-primary">Generate Answer Token</button>
+            <textarea id="directAnswerOut" rows="3" readonly placeholder="Copy this Answer token and send it back"></textarea>
+            <div class="direct-row">
+              <button type="button" id="directCopyAnswerBtn" class="btn btn-ghost btn-xs" disabled>Copy Answer</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="ice-settings">
+          <summary><i class="wt-slot" data-icon="settings" data-icon-size="13"></i> Advanced NAT / TURN Settings</summary>
+          <div class="form-row compact">
+            <label for="turnUrlInput">Optional TURN Server URL</label>
+            <input id="turnUrlInput" type="text" placeholder="turn:your-turn-server.com:3478" />
+          </div>
+          <div class="two-col">
+            <div class="form-row compact">
+              <label for="turnUserInput">TURN Username</label>
+              <input id="turnUserInput" type="text" placeholder="Optional" />
+            </div>
+            <div class="form-row compact">
+              <label for="turnPassInput">TURN Credential</label>
+              <input id="turnPassInput" type="password" placeholder="Optional" />
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div id="systemPinCard" class="system-pin-card hidden">
+      <div class="system-pin-info">
+        <div class="system-pin-icon"><i class="wt-slot" data-icon="pin" data-icon-size="18"></i></div>
+        <div>
+          <strong id="systemPinTitle">Keep WatchTogether Quick to Launch</strong>
+          <p id="systemPinDesc">Add shortcuts to Start Menu &amp; Desktop, or pin WatchTogether to your Windows Taskbar.</p>
+        </div>
+      </div>
+      <div class="system-pin-actions">
+        <button type="button" id="installAppOnPcBtn" class="btn btn-primary btn-xs hidden">
+          <i class="wt-slot" data-icon="download" data-icon-size="13"></i>
+          <span>Install on PC...</span>
+        </button>
+        <button type="button" id="addShortcutsBtn" class="btn btn-secondary btn-xs">
+          <i class="wt-slot" data-icon="desktop" data-icon-size="13"></i>
+          <span>Add Start Menu &amp; Desktop</span>
+        </button>
+        <button type="button" id="pinTaskbarBtn" class="btn btn-primary btn-xs">
+          <i class="wt-slot" data-icon="pin" data-icon-size="13"></i>
+          <span>Pin to Taskbar</span>
+        </button>
+        <button type="button" id="dismissPinBannerBtn" class="btn btn-ghost btn-xs">Not Now</button>
+      </div>
+    </div>
+
+    <footer class="lobby-credit">
+      Made with <span class="welcome-heart">&#10084;&#65039;</span> by <a href="https://pranjalmishra.dev" target="_blank" rel="noopener" class="creator-link" data-external-url="https://pranjalmishra.dev" title="Visit pranjalmishra.dev">Pranjal Mishra</a>
+      · <a href="https://github.com/erpranjalmishra/watchgoo" target="_blank" rel="noopener" class="creator-link" data-external-url="https://github.com/erpranjalmishra/watchgoo" title="Download PC &amp; Android updates on GitHub">GitHub Releases (github.com/erpranjalmishra/watchgoo)</a>
+    </footer>
+  </section>
+  <div id="remoteAudioBin" class="sr-audio-bin" aria-hidden="true"></div>
+
+  <!-- ==================== THEATER VIEW ==================== -->
+  <section id="theaterView" class="theater-view hidden">
+    <!-- Top Bar -->
+    <header class="theater-topbar">
+      <div class="topbar-left">
+        <div class="brand-mini"><img src="../../assets/icon.svg" alt="WatchTogether" class="brand-logo-img" /></div>
+        <div class="room-meta">
+          <div class="room-title-row">
+            <span id="roomTitleText" class="room-title">Movie Night</span>
+            <span id="roomCodeBadge" class="code-badge">------</span>
+            <span id="hostLockBadge" class="lock-badge hidden"><i class="wt-slot" data-icon="lock" data-icon-size="11"></i> Host Locked</span>
+          </div>
+          <div id="connectionStatusText" class="room-sub">Connecting...</div>
+        </div>
+      </div>
+
+      <div class="source-switcher">
+        <button type="button" class="mode-pill" data-mode="cobrowse">
+          <i class="wt-slot" data-icon="globe" data-icon-size="14"></i>
+          <span>Website</span>
+        </button>
+        <button type="button" class="mode-pill" data-mode="local-file">
+          <i class="wt-slot" data-icon="film" data-icon-size="14"></i>
+          <span>Local Movie</span>
+        </button>
+        <button type="button" class="mode-pill" data-mode="screen-share">
+          <i class="wt-slot" data-icon="display" data-icon-size="14"></i>
+          <span>Share Screen</span>
+        </button>
+        <button type="button" class="mode-pill" data-mode="audio-share">
+          <i class="wt-slot" data-icon="headphones" data-icon-size="14"></i>
+          <span>PC Music</span>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="networkUsageBadge" class="net-usage-pill" title="Live network usage &amp; Auto-Optimize speed settings">
+          <span id="networkSignalDot" class="net-dot"></span>
+          <i class="wt-slot" data-icon="activity" data-icon-size="13"></i>
+          <span id="networkUsageText">0 kbps · -- ms</span>
+        </button>
+        <button type="button" id="hostLockBtn" class="btn btn-ghost btn-sm hidden" title="Toggle whether only Host can control playback">
+          <i class="wt-slot" data-icon="unlock" data-icon-size="14"></i>
+          <span>Everyone</span>
+        </button>
+        <button type="button" id="layoutToggleBtn" class="btn btn-ghost btn-sm" title="Switch layout between Stage and Call Grid">
+          <i class="wt-slot" data-icon="grid" data-icon-size="14"></i>
+          <span>Grid</span>
+        </button>
+        <button type="button" id="topInternetLinkBtn" class="btn btn-accent btn-sm hidden" title="Create or copy shareable internet link">
+          <i class="wt-slot" data-icon="globe" data-icon-size="14"></i>
+          <span>Internet Link</span>
+        </button>
+        <button type="button" id="inviteModalBtn" class="btn btn-secondary btn-sm">
+          <i class="wt-slot" data-icon="invite" data-icon-size="14"></i>
+          <span>Invite</span>
+        </button>
+        <button type="button" id="theaterGuideBtn" class="btn btn-ghost btn-sm" title="WatchTogether Quick Guide">
+          <i class="wt-slot" data-icon="help" data-icon-size="14"></i>
+          <span>Guide</span>
+        </button>
+        <button type="button" id="leaveRoomBtn" class="btn btn-danger btn-sm">Leave</button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div id="theaterMain" class="theater-main">
+      <!-- Left/Center Cinema Column -->
+      <div class="cinema-column">
+        <div id="stageArea" class="stage-area">
+          <!-- Drag overlay -->
+          <div id="dropOverlay" class="drop-overlay hidden">
+            <div class="drop-card">
+              <i class="wt-slot" data-icon="film" data-icon-size="24"></i>
+              <span>Drop any video file (.mp4, .webm, .mov, .mkv) to play together</span>
+            </div>
+          </div>
+
+          <!-- 1. Idle Stage -->
+          <div id="stageIdle" class="stage-pane active stage-idle">
+            <div class="idle-hero">
+              <h2>Choose what to watch together</h2>
+              <p>Open any streaming website, play a local movie file in full quality, or broadcast an app window with studio sound.</p>
+              <div class="idle-cards">
+                <button type="button" class="idle-card" id="idleOpenBrowserBtn">
+                  <span class="idle-icon" data-icon="globe" data-icon-size="22"></span>
+                  <strong>Watch a Website</strong>
+                  <span>YouTube, Plex, Tubi, Twitch &amp; web streams — synced controls or live tab broadcast.</span>
+                </button>
+                <button type="button" class="idle-card" id="idlePickMovieBtn">
+                  <span class="idle-icon" data-icon="film" data-icon-size="22"></span>
+                  <strong id="idlePickMovieTitle">Play Local Movie</strong>
+                  <span id="idlePickMovieDesc">Stream original-quality MP4, WebM, MOV + SRT/VTT subtitles directly or via WebRTC.</span>
+                </button>
+                <button type="button" class="idle-card" id="idleShareScreenBtn">
+                  <span class="idle-icon" data-icon="display" data-icon-size="22"></span>
+                  <strong>Share Screen or App</strong>
+                  <span>Broadcast any monitor, browser window, or VLC player with stereo loopback audio.</span>
+                </button>
+                <button type="button" class="idle-card" id="idleShareAudioBtn">
+                  <span class="idle-icon music" data-icon="headphones" data-icon-size="22"></span>
+                  <strong>Listen Music Together</strong>
+                  <span>Stream only audio playing on this PC (Spotify, YouTube Music, Apple Music, DAW) in 48kHz stereo.</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Built-in Co-Browser Stage -->
+          <div id="stageCobrowse" class="stage-pane stage-cobrowse">
+            <div class="browser-bar">
+              <div class="browser-nav">
+                <button type="button" id="browserBackBtn" class="btn btn-ghost btn-xs" title="Back" data-icon="arrowLeft" data-icon-size="14"></button>
+                <button type="button" id="browserFwdBtn" class="btn btn-ghost btn-xs" title="Forward" data-icon="arrowRight" data-icon-size="14"></button>
+                <button type="button" id="browserReloadBtn" class="btn btn-ghost btn-xs" title="Reload" data-icon="refresh" data-icon-size="14"></button>
+              </div>
+              <form id="browserUrlForm" class="browser-url-form">
+                <input id="browserUrlInput" type="text" placeholder="Enter URL or search web (e.g. youtube.com, tubitv.com, plex.tv)..." />
+                <button type="submit" class="btn btn-secondary btn-xs">Go</button>
+              </form>
+              <div class="browser-sync-tools">
+                <button type="button" id="browserAdBlockBtn" class="btn btn-accent btn-xs" title="Toggle In-App Ad Blocker for ad-free browsing">
+                  <i class="wt-slot" data-icon="shield" data-icon-size="13"></i>
+                  <span>Ad Block On</span>
+                </button>
+                <button type="button" id="browserSyncNowBtn" class="btn btn-secondary btn-xs" title="Sync URL and playback time with room">
+                  <i class="wt-slot" data-icon="sync" data-icon-size="13"></i>
+                  <span>Sync Now</span>
+                </button>
+                <button type="button" id="browserStreamTabBtn" class="btn btn-primary btn-xs" title="Broadcast this browser tab and audio live over WebRTC">
+                  <i class="wt-slot" data-icon="broadcast" data-icon-size="13"></i>
+                  <span>Stream Tab Live</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="quick-sites-bar">
+              <span class="bar-label">Bookmarks</span>
+              <button type="button" class="site-chip" data-url="https://www.youtube.com">YouTube</button>
+              <button type="button" class="site-chip" data-url="https://www.twitch.tv">Twitch</button>
+              <button type="button" class="site-chip" data-url="https://vimeo.com">Vimeo</button>
+              <button type="button" class="site-chip" data-url="https://tubitv.com">Tubi</button>
+              <button type="button" class="site-chip" data-url="https://pluto.tv">Pluto TV</button>
+              <button type="button" class="site-chip" data-url="https://watch.plex.tv">Plex</button>
+              <button type="button" class="site-chip" data-url="https://www.netflix.com">Netflix</button>
+              <button type="button" class="site-chip" data-url="https://www.crunchyroll.com">Crunchyroll</button>
+              <span id="cobrowseSyncBadge" class="sync-pill">Sync Ready</span>
+            </div>
+
+            <div id="webviewHostContainer" class="webview-wrap">
+              <div id="cobrowseEmptyBanner" class="webview-empty-banner">
+                <div class="empty-well" data-icon="globe" data-icon-size="26"></div>
+                <h3>Co-Browser Ready</h3>
+                <p>Select a bookmark above or enter any website address to browse and watch together.</p>
+                <p class="tiny-note">Use <strong>Sync Mode</strong> when everyone plays locally, or click <strong>Stream Tab Live</strong> to broadcast video and audio directly to friends.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Local Movie File Stage -->
+          <div id="stageLocalFile" class="stage-pane stage-local">
+            <div class="local-toolbar">
+              <div class="local-file-info">
+                <span class="file-badge" data-icon="film" data-icon-size="18"></span>
+                <div class="local-text-wrap">
+                  <strong id="localFileNameText">No movie loaded</strong>
+                  <span id="localFileMetaText" class="local-submeta">Choose a video file or drop it onto the stage</span>
+                </div>
+              </div>
+              <div class="local-actions">
+                <select id="localStreamMethodSelect" class="select-sm" title="How participants receive this video">
+                  <option value="http">Direct HTTP Stream (Best Quality / LAN &amp; Tunnel)</option>
+                  <option value="webrtc">WebRTC Live Stream (Works Anywhere / No Ports)</option>
+                </select>
+                <button type="button" id="pickSubtitleBtn" class="btn btn-ghost btn-xs">
+                  <i class="wt-slot" data-icon="subtitles" data-icon-size="13"></i>
+                  <span>Subtitles</span>
+                </button>
+                <button type="button" id="changeMovieBtn" class="btn btn-secondary btn-xs" title="Choose a different movie file from your PC">
+                  <i class="wt-slot" data-icon="folder" data-icon-size="13"></i>
+                  <span>Change Movie</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="video-container">
+              <video id="localVideoPlayer" controls playsinline>
+                <track id="localSubtitleTrack" kind="subtitles" label="Subtitles" default />
+              </video>
+            </div>
+          </div>
+
+          <!-- 4. Screen / Remote Live Stream Stage -->
+          <div id="stageStream" class="stage-pane stage-stream">
+            <div id="localSharingBanner" class="sharing-banner hidden">
+              <div class="sharing-banner-inner">
+                <span class="live-dot"></span>
+                <div>
+                  <strong id="sharingSourceTitle">Broadcasting Live to Room</strong>
+                  <p>Friends are watching your live stream with stereo audio. Preview is paused by default to prevent mirror loops.</p>
+                </div>
+              </div>
+              <div class="sharing-banner-btns">
+                <button type="button" id="toggleSelfStagePreviewBtn" class="btn btn-secondary btn-xs">
+                  <i class="wt-slot" data-icon="eye" data-icon-size="13"></i>
+                  <span>Show Preview</span>
+                </button>
+                <button type="button" id="switchShareSourceBtn" class="btn btn-secondary btn-xs">Switch Source</button>
+                <button type="button" id="stopStageShareBtn" class="btn btn-danger btn-xs">
+                  <i class="wt-slot" data-icon="stop" data-icon-size="12"></i>
+                  <span>Stop Sharing</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="video-container">
+              <video id="remoteStageVideo" autoplay playsinline></video>
+              <div id="musicStageVisual" class="music-stage-visual hidden">
+                <div class="music-aurora" aria-hidden="true"></div>
+                <div class="music-avatar-stage">
+                  <div class="music-pulse-ring"></div>
+                  <div id="musicHostAvatar" class="music-host-avatar">
+                    <i class="wt-slot" data-icon="headphones" data-icon-size="30"></i>
+                  </div>
+                </div>
+                <div class="music-pill-tag">
+                  <i class="wt-slot" data-icon="waveform" data-icon-size="13"></i>
+                  <span id="musicQualityTag">48kHz Stereo · Unsuppressed PC Audio</span>
+                </div>
+                <h3 id="musicStageTitle">Listening Together</h3>
+                <p id="musicStageSubtitle">Streaming live audio playing on PC with zero video bandwidth.</p>
+                <div class="music-eq-bars" aria-hidden="true">
+                  <span class="music-eq-bar"></span>
+                  <span class="music-eq-bar"></span>
+                  <span class="music-eq-bar"></span>
+                  <span class="music-eq-bar"></span>
+                  <span class="music-eq-bar"></span>
+                  <span class="music-eq-bar"></span>
+                  <span class="music-eq-bar"></span>
+                </div>
+              </div>
+              <div id="streamEmptyOverlay" class="stream-empty hidden">
+                <p>Waiting for video stream...</p>
+              </div>
+            </div>
+
+            <div class="stream-controls-bar">
+              <span id="streamInfoBadge" class="sync-pill">Live WebRTC Stream</span>
+              <div class="stream-vol-wrap">
+                <button type="button" id="streamAutoQualityBtn" class="btn btn-secondary btn-xs" title="Automatically adapt call &amp; stream quality to your live network speed">
+                  <i class="wt-slot" data-icon="gauge" data-icon-size="12"></i>
+                  <span>Auto Speed</span>
+                </button>
+                <select id="streamBarQualitySelect" class="select-sm" title="Change streaming video quality">
+                  <option value="low">480p · 24fps (Saver)</option>
+                  <option value="hd" selected>720p · 30fps (Standard HD)</option>
+                  <option value="hd60">720p · 60fps (Cinema HD)</option>
+                  <option value="fhd">1080p · 30fps (Full HD)</option>
+                  <option value="fhd60">1080p · 60fps (Ultra 60fps)</option>
+                  <option value="source">Original / Max (25 Mbps)</option>
+                </select>
+                <span class="vol-label"><i class="wt-slot" data-icon="volume" data-icon-size="14"></i></span>
+                <input id="stageVolumeSlider" type="range" min="0" max="1" step="0.05" value="1" />
+                <button type="button" id="stageFullscreenBtn" class="btn btn-ghost btn-xs">
+                  <i class="wt-slot" data-icon="fullscreen" data-icon-size="13"></i>
+                  <span>Fullscreen</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Reactions Layer -->
+          <div id="reactionLayer" class="reaction-layer"></div>
+
+          <!-- Cinema Fullscreen Floating Chat Toast Layer -->
+          <div id="fullscreenChatToasts" class="fs-chat-toasts"></div>
+        </div>
+
+        <!-- Bottom Video Call Dock & Controls -->
+        <div class="call-area">
+          <div id="callTilesStrip" class="call-tiles-strip"></div>
+
+          <div class="call-controls-bar">
+            <div class="call-btn-group">
+              <button type="button" id="callMicBtn" class="ctrl-btn off" title="Toggle Microphone (M)">
+                <i class="wt-slot" data-icon="mic-off" data-icon-size="14"></i>
+                <span>Mic Off</span>
+              </button>
+              <button type="button" id="callMusicBtn" class="ctrl-btn on" title="Cycle Music Safe / Studio Raw / Voice Filter (48kHz Stereo Opus, zero instrument gating)">
+                <i class="wt-slot" data-icon="music" data-icon-size="14"></i>
+                <span>Music Safe</span>
+              </button>
+              <div class="mini-mic-meter" title="Live microphone input level">
+                <div id="theaterMicMeter" class="mini-mic-fill"></div>
+              </div>
+              <button type="button" id="callDuckBtn" class="ctrl-btn" title="Lower movie &amp; music volume when someone speaks (background noise ignored)">
+                <i class="wt-slot" data-icon="volume" data-icon-size="14"></i>
+                <span>Duck Off</span>
+              </button>
+              <button type="button" id="callCamBtn" class="ctrl-btn off" title="Toggle Camera (V)">
+                <i class="wt-slot" data-icon="video-off" data-icon-size="14"></i>
+                <span>Cam Off</span>
+              </button>
+              <button type="button" id="callShareBtn" class="ctrl-btn" title="Share Screen or App Window">
+                <i class="wt-slot" data-icon="display" data-icon-size="14"></i>
+                <span>Share</span>
+              </button>
+              <button type="button" id="callShareAudioBtn" class="ctrl-btn" title="Listen Together: Share only PC Audio / Music (no screen video)">
+                <i class="wt-slot" data-icon="headphones" data-icon-size="14"></i>
+                <span>PC Audio</span>
+              </button>
+              <button type="button" id="callShareFileBtn" class="ctrl-btn" title="Share any file with friends during the movie">
+                <i class="wt-slot" data-icon="paperclip" data-icon-size="14"></i>
+                <span>Send File</span>
+              </button>
+              <button type="button" id="callAutoQualityBtn" class="ctrl-btn" title="Auto-Optimize video &amp; stream quality according to live network speed">
+                <i class="wt-slot" data-icon="gauge" data-icon-size="14"></i>
+                <span>Optimize</span>
+              </button>
+              <button type="button" id="callSettingsBtn" class="ctrl-btn" title="Video Quality &amp; Audio Settings">
+                <i class="wt-slot" data-icon="settings" data-icon-size="14"></i>
+                <span>Quality &amp; Audio</span>
+              </button>
+            </div>
+
+            <div class="quick-reactions">
+              <button type="button" class="react-btn" data-reaction="laugh" data-reaction-icon="laugh" title="Laugh"></button>
+              <button type="button" class="react-btn" data-reaction="love" data-reaction-icon="love" title="Love"></button>
+              <button type="button" class="react-btn" data-reaction="wow" data-reaction-icon="wow" title="Mind Blown"></button>
+              <button type="button" class="react-btn" data-reaction="sad" data-reaction-icon="sad" title="Emotional"></button>
+              <button type="button" class="react-btn" data-reaction="fire" data-reaction-icon="fire" title="Fire"></button>
+              <button type="button" class="react-btn" data-reaction="clap" data-reaction-icon="clap" title="Bravo"></button>
+              <button type="button" class="react-btn" data-reaction="popcorn" data-reaction-icon="popcorn" title="Cinema"></button>
+              <button type="button" class="react-btn" data-reaction="thumbsUp" data-reaction-icon="thumbsUp" title="Nice"></button>
+            </div>
+
+            <div class="call-right-group">
+              <button type="button" id="stageFsQuickBtn" class="btn btn-ghost btn-sm" title="Fullscreen Theater">
+                <i class="wt-slot" data-icon="fullscreen" data-icon-size="14"></i>
+                <span>Theater</span>
+              </button>
+              <button type="button" id="toggleSidebarBtn" class="btn btn-secondary btn-sm">
+                <i class="wt-slot" data-icon="chat" data-icon-size="14"></i>
+                <span>Messages</span>
+                <span id="chatUnreadBadge" class="unread-badge hidden">0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Messages + People -->
+      <aside id="sidebarPanel" class="sidebar-panel">
+        <div class="sidebar-tabs">
+          <button type="button" class="sidebar-tab active" data-side-tab="chat">
+            <i class="wt-slot" data-icon="chat" data-icon-size="13"></i>
+            <span>Messages</span>
+          </button>
+          <button type="button" class="sidebar-tab" data-side-tab="people">
+            <i class="wt-slot" data-icon="people" data-icon-size="13"></i>
+            <span>People (<span id="peopleCountText">1</span>)</span>
+          </button>
+        </div>
+
+        <!-- Messages Tab -->
+        <div id="sideTabChat" class="side-pane active">
+          <div id="chatMessages" class="chat-messages"></div>
+          <div id="typingIndicator" class="typing-indicator hidden"></div>
+
+          <div id="replyPreview" class="composer-banner hidden">
+            <span id="replyPreviewText"></span>
+            <button type="button" id="cancelReplyBtn" class="btn-icon" data-icon="close" data-icon-size="13"></button>
+          </div>
+
+          <div id="attachmentPreview" class="composer-banner hidden">
+            <span id="attachmentPreviewText"></span>
+            <button type="button" id="cancelAttachmentBtn" class="btn-icon" data-icon="close" data-icon-size="13"></button>
+          </div>
+
+          <!-- Vector Sticker Popover -->
+          <div id="emojiPopover" class="emoji-popover hidden"></div>
+
+          <div class="chat-composer">
+            <div class="composer-tools">
+              <button type="button" id="emojiPickerBtn" class="tool-btn" title="Insert Reaction Stamp">
+                <i class="wt-slot" data-icon="sparkles" data-icon-size="13"></i>
+                <span>Stickers</span>
+              </button>
+              <button type="button" id="attachImageBtn" class="tool-btn" title="Attach Image (or Ctrl+V paste)">
+                <i class="wt-slot" data-icon="image" data-icon-size="13"></i>
+                <span>Image</span>
+              </button>
+              <button type="button" id="shareFileBtn" class="tool-btn" title="Share any file (ZIP, PDF, SRT, audio, video clip, docs)">
+                <i class="wt-slot" data-icon="paperclip" data-icon-size="13"></i>
+                <span>File</span>
+              </button>
+              <button type="button" id="spoilerToggleBtn" class="tool-btn" title="Mark message as Spoiler (blurred until clicked)">
+                <i class="wt-slot" data-icon="eye-off" data-icon-size="13"></i>
+                <span>Spoiler</span>
+              </button>
+              <button type="button" id="stampTimeBtn" class="tool-btn" title="Include current movie timestamp">
+                <i class="wt-slot" data-icon="clock" data-icon-size="13"></i>
+                <span>Time</span>
+              </button>
+              <input id="chatFileInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden" />
+              <input id="chatSharedFileInput" type="file" class="hidden" />
+            </div>
+            <div class="composer-input-row">
+              <textarea id="chatInput" rows="1" placeholder="iMessage..."></textarea>
+              <button type="button" id="sendChatBtn" class="btn btn-primary send-circle-btn" title="Send" data-icon="send" data-icon-size="15"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- People Tab -->
+        <div id="sideTabPeople" class="side-pane">
+          <div id="hostAdminBar" class="host-admin-bar hidden">
+            <div class="host-admin-title">
+              <i class="wt-slot" data-icon="crown" data-icon-size="13"></i>
+              <span>Host Controls</span>
+            </div>
+            <div class="host-admin-btns">
+              <button type="button" id="adminMuteAllBtn" class="btn btn-secondary btn-xs">
+                <i class="wt-slot" data-icon="mic-off" data-icon-size="12"></i>
+                <span>Mute All</span>
+              </button>
+              <button type="button" id="adminHostLockBtn" class="btn btn-secondary btn-xs">
+                <i class="wt-slot" data-icon="unlock" data-icon-size="12"></i>
+                <span>Playback Open</span>
+              </button>
+              <button type="button" id="adminEntryLockBtn" class="btn btn-secondary btn-xs">
+                <i class="wt-slot" data-icon="unlock" data-icon-size="12"></i>
+                <span>Room Open</span>
+              </button>
+              <button type="button" id="adminClearStageBtn" class="btn btn-danger btn-xs">
+                <i class="wt-slot" data-icon="stop" data-icon-size="12"></i>
+                <span>Clear Stage</span>
+              </button>
+            </div>
+          </div>
+          <div id="peopleList" class="people-list"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <div id="remoteAudioBin" class="sr-audio-bin" aria-hidden="true"></div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Screen / Window / Browser Picker Modal -->
+  <div id="sourcePickerModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3><i class="wt-slot" data-icon="display" data-icon-size="16"></i> Share Screen, Window, or Co-Browser Tab</h3>
+        <button type="button" class="btn-icon close-modal" data-close="sourcePickerModal" data-icon="close" data-icon-size="14"></button>
+      </div>
+      <div class="modal-body">
+        <div class="share-audio-bar">
+          <label class="checkbox-label">
+            <input id="shareAudioCheckbox" type="checkbox" checked />
+            <span><strong>Share Audio</strong> (unfiltered stereo sound)</span>
+          </label>
+          <div class="share-quality-inline">
+            <select id="pickerStreamQualitySelect" class="select-sm" title="Streaming Resolution &amp; FPS">
+              <option value="low">480p · 24fps (Saver)</option>
+              <option value="hd" selected>720p · 30fps (Standard HD)</option>
+              <option value="hd60">720p · 60fps (Cinema HD)</option>
+              <option value="fhd">1080p · 30fps (Full HD)</option>
+              <option value="fhd60">1080p · 60fps (Ultra 60fps)</option>
+              <option value="source">Original / Max (25 Mbps)</option>
+            </select>
+            <select id="pickerContentHintSelect" class="select-sm" title="Optimize for motion or sharp text">
+              <option value="motion" selected>Smooth Motion (Movies)</option>
+              <option value="detail">Sharp Detail (Web &amp; Text)</option>
+            </select>
+            <button type="button" id="refreshSourcesBtn" class="btn btn-ghost btn-xs">
+              <i class="wt-slot" data-icon="refresh" data-icon-size="12"></i>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+        <div id="sourcePickerGrid" class="source-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invite & Network Modal -->
+  <div id="inviteModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="wt-slot" data-icon="invite" data-icon-size="16"></i> Invite Friends</h3>
+        <button type="button" class="btn-icon close-modal" data-close="inviteModal" data-icon="close" data-icon-size="14"></button>
+      </div>
+      <div class="modal-body invite-body">
+        <div id="inviteHostControls">
+          <!-- Long-Distance Internet Link Section -->
+          <div class="internet-hero-card">
+            <div class="internet-hero-head">
+              <div>
+                <strong>Long-Distance Internet Link</strong>
+                <p id="tunnelStatusText" class="tiny-note">Generate a secure HTTPS link for friends in any city — zero router setup needed.</p>
+              </div>
+              <button type="button" id="toggleTunnelBtn" class="btn btn-primary btn-sm">Create Internet Link</button>
+            </div>
+
+            <div id="tunnelProgressWrap" class="tunnel-progress-wrap hidden">
+              <div class="tunnel-progress-track">
+                <div id="tunnelProgressFill" class="tunnel-progress-fill"></div>
+              </div>
+              <span id="tunnelProgressLabel" class="tiny-note">Preparing secure tunnel...</span>
+            </div>
+
+            <div id="tunnelLinkRow" class="tunnel-active-box hidden">
+              <label class="tiny-label">Shareable Internet Link</label>
+              <div class="copy-row">
+                <input id="tunnelUrlInput" type="text" readonly />
+                <button type="button" id="copyTunnelUrlBtn" class="btn btn-primary btn-sm">Copy Link</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="invite-link-card">
+            <div class="invite-qr-wrap">
+              <img id="inviteQrImg" alt="Room QR Code" />
+            </div>
+            <div class="invite-details">
+              <label id="inviteUrlLabel">Local Wi-Fi / Tailscale Invite URL</label>
+              <div class="copy-row">
+                <input id="inviteUrlInput" type="text" readonly />
+                <button type="button" id="copyInviteUrlBtn" class="btn btn-primary btn-sm">Copy</button>
+              </div>
+              <div class="form-row compact" style="margin-top:6px;margin-bottom:0;">
+                <select id="adapterSelect" class="select-sm"></select>
+              </div>
+              <label class="checkbox-label" style="margin-top:8px;margin-bottom:4px;font-size:12px;">
+                <input id="inviteHttpsToggle" type="checkbox" />
+                <span>Use Local HTTPS Link (for Browser Cam &amp; Mic on Wi-Fi)</span>
+              </label>
+              <p class="tiny-note">Friends in browsers automatically get an HTTPS upgrade option on HTTP, or enable above for direct HTTPS links. QR updates automatically when Internet Link is active.</p>
+            </div>
+          </div>
+
+          <div class="firewall-card">
+            <div>
+              <strong>Windows Firewall</strong>
+              <p id="firewallStatusText" class="tiny-note">Checking firewall rule...</p>
+            </div>
+            <button type="button" id="fixFirewallBtn" class="btn btn-secondary btn-xs">Allow in Firewall</button>
+          </div>
+        </div>
+
+        <div id="inviteGuestInfo" class="hidden">
+          <p>You are connected to room <strong id="guestRoomCodeText"></strong>.</p>
+          <div id="guestCopyRow" class="copy-row hidden" style="margin-top:10px;">
+            <input id="guestShareUrlInput" type="text" readonly />
+            <button type="button" id="copyGuestShareUrlBtn" class="btn btn-primary btn-sm">Copy Link</button>
+          </div>
+          <p class="tiny-note" style="margin-top:8px;">Share this room link with another friend or ask the Host for the Internet Link.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio / Call / Quality Settings Modal -->
+  <div id="audioSettingsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="wt-slot" data-icon="slidersHorizontal" data-icon-size="16"></i> Video Quality &amp; Audio</h3>
+        <button type="button" class="btn-icon close-modal" data-close="audioSettingsModal" data-icon="close" data-icon-size="14"></button>
+      </div>
+      <div class="modal-body">
+        <div class="auto-quality-card">
+          <div class="auto-quality-left">
+            <div class="auto-quality-icon"><i class="wt-slot" data-icon="gauge" data-icon-size="18"></i></div>
+            <div>
+              <strong>Optimize Video &amp; Stream for Network Speed</strong>
+              <p id="autoQualityLiveDesc" class="tiny-note">Automatically balances 240p–1080p quality based on live ping, throughput, and packet loss.</p>
+            </div>
+          </div>
+          <label class="apple-switch">
+            <input id="autoOptimizeQualityCheckbox" type="checkbox" />
+            <span class="apple-slider"></span>
+          </label>
+        </div>
+
+        <div class="two-col">
+          <div class="form-row">
+            <label for="callQualitySelect">Video Call Quality</label>
+            <select id="callQualitySelect">
+              <option value="low">Data Saver (240p · 15fps · 250 kbps)</option>
+              <option value="sd" selected>Balanced (360p · 24fps · 650 kbps)</option>
+              <option value="hd">HD (720p · 30fps · 1.5 Mbps)</option>
+              <option value="fhd">Full HD (1080p · 30fps · 3 Mbps)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="streamQualitySelect">Screen &amp; Stream Quality</label>
+            <select id="streamQualitySelect">
+              <option value="low">Smooth Saver (480p · 24fps · 1.2 Mbps)</option>
+              <option value="hd" selected>Standard HD (720p · 30fps · 2.8 Mbps)</option>
+              <option value="hd60">Cinema HD (720p · 60fps · 4.5 Mbps)</option>
+              <option value="fhd">Full HD (1080p · 30fps · 6 Mbps)</option>
+              <option value="fhd60">Ultra Cinema (1080p · 60fps · 10 Mbps)</option>
+              <option value="source">Original / Cinema Max (Up to 4K · 25 Mbps)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="form-row">
+            <label for="streamContentHintSelect">Stream Optimization</label>
+            <select id="streamContentHintSelect">
+              <option value="motion" selected>Smooth Motion (Movies, Anime)</option>
+              <option value="detail">Sharp Detail (Websites, Text)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="micProcessingSelect">Mic &amp; Instrument Mode</label>
+            <select id="micProcessingSelect">
+              <option value="music-safe" selected>Music &amp; Instrument Safe (Zero Noise Suppression, Echo Guard)</option>
+              <option value="studio">Studio Stereo Raw (All Filters Off — Use Headphones)</option>
+              <option value="voice">Voice Filter (Speech Noise Suppression)</option>
+            </select>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="two-col">
+          <div class="form-row">
+            <label for="callCamSelect">Camera</label>
+            <select id="callCamSelect"></select>
+          </div>
+          <div class="form-row">
+            <label for="callMicSelect">Microphone</label>
+            <select id="callMicSelect"></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="callSpeakerSelect">Output Device</label>
+          <select id="callSpeakerSelect"></select>
+        </div>
+
+        <div class="two-col">
+          <div class="form-row">
+            <label for="movieVolumeRange">Movie / Stream Volume (<span id="movieVolumeVal">100%</span>)</label>
+            <input id="movieVolumeRange" type="range" min="0" max="1" step="0.05" value="1" />
+          </div>
+          <div class="form-row">
+            <label for="voiceVolumeRange">Call Volume (<span id="voiceVolumeVal">100%</span>)</label>
+            <input id="voiceVolumeRange" type="range" min="0" max="1" step="0.05" value="1" />
+          </div>
+        </div>
+
+        <label class="checkbox-label" style="margin-bottom:10px;">
+          <input id="autoDuckCheckbox" type="checkbox" />
+          <span>Lower movie &amp; music volume when someone speaks (ignores background noise)</span>
+        </label>
+        <div class="form-row" style="margin-bottom:12px;">
+          <label for="duckLevelSelect">Media Volume While Speaking</label>
+          <select id="duckLevelSelect">
+            <option value="0.2">20% (Strong Duck)</option>
+            <option value="0.35" selected>35% (Balanced)</option>
+            <option value="0.5">50% (Gentle)</option>
+            <option value="0.65">65% (Subtle)</option>
+          </select>
+        </div>
+
+        <div id="callDeviceAlert" class="device-alert hidden" style="margin-bottom:12px;">
+          <p id="callDeviceAlertText"></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="settingsOpenCamPrivacyBtn" class="btn btn-secondary btn-xs">Windows Camera Privacy</button>
+            <button type="button" id="settingsOpenMicPrivacyBtn" class="btn btn-secondary btn-xs">Windows Mic Privacy</button>
+          </div>
+        </div>
+
+        <div id="rtcLiveStatsBox" class="stats-box">
+          <strong><i class="wt-slot" data-icon="stats" data-icon-size="14"></i> Live Network &amp; Stream Health</strong>
+          <p id="rtcLiveStatsText" class="tiny-note">Waiting for activity...</p>
+        </div>
+
+        <div class="maintenance-bar">
+          <div>
+            <strong>App Maintenance</strong>
+            <p class="tiny-note">Re-run Windows installer or factory reset saved profile &amp; caches.</p>
+          </div>
+          <div class="maintenance-actions">
+            <button type="button" id="settingsOpenInstallerBtn" class="btn btn-secondary btn-xs hidden">
+              <i class="wt-slot" data-icon="download" data-icon-size="12"></i>
+              <span>Install / Update</span>
+            </button>
+            <button type="button" id="settingsResetAppBtn" class="btn btn-danger btn-xs">
+              <i class="wt-slot" data-icon="refresh" data-icon-size="12"></i>
+              <span>Reset App...</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset App Confirmation Modal -->
+  <div id="resetAppModal" class="modal-backdrop hidden">
+    <div class="modal-card glass-card reset-modal-card">
+      <div class="modal-header">
+        <h3><i class="wt-slot" data-icon="refresh" data-icon-size="16"></i> Reset WatchTogether</h3>
+        <button type="button" class="btn-icon close-modal" data-close="resetAppModal" data-icon="close" data-icon-size="14"></button>
+      </div>
+      <div class="modal-body">
+        <p class="tiny-note" style="margin-bottom:12px;">Choose what to reset. WatchTogether will clear selected data and relaunch cleanly as a fresh setup.</p>
+        <div class="reset-check-list">
+          <label class="checkbox-label">
+            <input id="resetProfileCheck" type="checkbox" checked />
+            <span>Reset saved Name, Profile Picture &amp; Accent Color</span>
+          </label>
+          <label class="checkbox-label">
+            <input id="resetCacheCheck" type="checkbox" checked />
+            <span>Clear Co-Browser cookies, streaming logins &amp; temp cache</span>
+          </label>
+          <label class="checkbox-label" id="resetShortcutsRow">
+            <input id="resetShortcutsCheck" type="checkbox" />
+            <span>Also remove Desktop &amp; Start Menu shortcuts</span>
+          </label>
+        </div>
+        <div class="setup-actions">
+          <button type="button" class="btn btn-ghost" data-close="resetAppModal">Cancel</button>
+          <button type="button" id="confirmResetAppBtn" class="btn btn-danger">
+            <i class="wt-slot" data-icon="refresh" data-icon-size="13"></i>
+            <span>Reset &amp; Relaunch</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Image Lightbox -->
+  <div id="imageLightbox" class="modal-backdrop hidden">
+    <div class="lightbox-inner">
+      <button type="button" class="btn-icon close-modal lightbox-close" data-close="imageLightbox" data-icon="close" data-icon-size="14"></button>
+      <img id="lightboxImg" alt="Shared chat image" />
+    </div>
+  </div>
+
+  <!-- First-Run Profile Setup Modal -->
+  <div id="profileSetupModal" class="modal-backdrop hidden">
+    <div class="modal-card glass-card setup-modal-card">
+      <div class="modal-head">
+        <h3><i class="wt-slot" data-icon="user" data-icon-size="16"></i> Set Up Your Profile</h3>
+      </div>
+      <p class="tiny-note" style="margin-bottom:14px;">Your name and profile photo are saved on this PC for future movie nights and shown in call tiles &amp; rooms.</p>
+
+      <div class="setup-avatar-stage">
+        <button type="button" id="setupAvatarUploadBtn" class="setup-avatar-ring" title="Upload profile picture">
+          <div id="setupAvatarPreview" class="setup-avatar-circle">H</div>
+          <span class="setup-avatar-cam"><i class="wt-slot" data-icon="camera" data-icon-size="14"></i></span>
+        </button>
+        <div class="setup-avatar-btns">
+          <button type="button" id="setupChoosePhotoBtn" class="btn btn-secondary btn-xs">
+            <i class="wt-slot" data-icon="upload" data-icon-size="12"></i>
+            <span>Upload Photo</span>
+          </button>
+          <button type="button" id="setupRemovePhotoBtn" class="btn btn-ghost btn-xs hidden">Remove Photo</button>
+        </div>
+        <input id="setupAvatarFileInput" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <div class="form-row">
+        <label for="setupNameInput">Your Name</label>
+        <input id="setupNameInput" type="text" maxlength="28" placeholder="Enter your name" />
+      </div>
+
+      <div class="form-row">
+        <label>Accent Color</label>
+        <div id="setupColorSwatches" class="color-swatches">
+          <button type="button" class="swatch active" data-color="#0a84ff" style="background:#0a84ff"></button>
+          <button type="button" class="swatch" data-color="#5e5ce6" style="background:#5e5ce6"></button>
+          <button type="button" class="swatch" data-color="#ff375f" style="background:#ff375f"></button>
+          <button type="button" class="swatch" data-color="#ff9f0a" style="background:#ff9f0a"></button>
+          <button type="button" class="swatch" data-color="#30d158" style="background:#30d158"></button>
+          <button type="button" class="swatch" data-color="#64d2ff" style="background:#64d2ff"></button>
+        </div>
+      </div>
+
+      <div id="setupShortcutsRow" class="setup-shortcuts-row hidden">
+        <label class="checkbox-label">
+          <input id="setupShortcutsCheckbox" type="checkbox" checked />
+          <span>Add WatchTogether shortcuts to Start Menu &amp; Desktop</span>
+        </label>
+      </div>
+
+      <div class="setup-actions">
+        <button type="button" id="setupSkipBtn" class="btn btn-ghost">Skip for Now</button>
+        <button type="button" id="setupContinueBtn" class="btn btn-primary">
+          <i class="wt-slot" data-icon="check" data-icon-size="14"></i>
+          <span>Save Profile &amp; Continue</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive PC & Phone Guide Modal -->
+  <div id="guideModal" class="modal-backdrop hidden">
+    <div class="modal-card glass-card guide-modal-card">
+      <div class="modal-head">
+        <h3><i class="wt-slot" data-icon="help" data-icon-size="16"></i> WatchTogether Quick Guide</h3>
+        <button type="button" class="btn-icon close-modal" data-close="guideModal" data-icon="close" data-icon-size="14"></button>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h4><i class="wt-slot" data-icon="host" data-icon-size="14"></i> 1. Host or Join Anywhere</h4>
+          <p>Start a room from <strong>PC</strong> or <strong>Android Phone</strong>. Friends on the same Wi-Fi/Hotspot see your room automatically, or click <strong>Internet Link</strong> to create a public Cloudflare URL for friends anywhere.</p>
+        </div>
+        <div class="guide-card">
+          <h4><i class="wt-slot" data-icon="film" data-icon-size="14"></i> 2. Movies, Websites &amp; PC Music</h4>
+          <p>Switch cleanly between <strong>Website</strong>, <strong>Local Movie</strong> (original HTTP Range quality + SRT/VTT subtitles), <strong>Share Screen</strong>, and <strong>PC Music</strong> (stereo 48kHz audio only). Loaded movies stay ready via <strong>Resume</strong>.</p>
+        </div>
+        <div class="guide-card">
+          <h4><i class="wt-slot" data-icon="music" data-icon-size="14"></i> 3. Music &amp; Network Speed</h4>
+          <p>Use <strong>Music Safe</strong> or <strong>Studio Raw</strong> so singing, guitar, and instruments are never cut off. Click the <strong>Network Usage Pill</strong> in top bar to toggle <strong>Auto Speed Optimization</strong>.</p>
+        </div>
+        <div class="guide-card">
+          <h4><i class="wt-slot" data-icon="paperclip" data-icon-size="14"></i> 4. File Sharing &amp; Phone Control</h4>
+          <p>Tap the <strong>Paperclip</strong> in chat to send files up to 250 MB during a movie. On the <strong>Android APK</strong>, host rooms, share local files directly from the starting page, and control Play/Pause/-10s/+10s right from your lock screen.</p>
+        </div>
+      </div>
+
+      <div class="guide-footer">
+        <span class="credit-note">Built by <a href="https://pranjalmishra.dev" target="_blank" rel="noopener" class="creator-link" data-external-url="https://pranjalmishra.dev">Pranjal Mishra</a> · pranjalmishra.dev</span>
+        <button type="button" class="btn btn-primary btn-sm close-modal" data-close="guideModal">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/svgIcons.js"></script>
+  <script src="../shared/rtcRoomClient.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
