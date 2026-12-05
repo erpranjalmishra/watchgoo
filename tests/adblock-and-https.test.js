@@ -4,7 +4,7 @@ const http = require('node:http');
 const https = require('node:https');
 const { WebSocket } = require('ws');
 const { RoomServer } = require('../src/main/roomServer');
-const { shouldBlockAdRequest } = require('../src/main/adBlockFilter');
+const { shouldBlockAdRequest, shouldBlockPopupNavigation } = require('../src/main/adBlockFilter');
 const { generateLocalHttpsCert } = require('../src/main/localCert');
 
 function requestWithTls(urlStr, opts = {}) {
@@ -41,7 +41,18 @@ test('shouldBlockAdRequest blocks ad trackers while keeping YouTube playback str
 
   assert.equal(shouldBlockAdRequest('https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'mainFrame'), false);
   assert.equal(shouldBlockAdRequest('https://www.youtube.com/youtubei/v1/player', 'xhr'), false);
+  assert.equal(shouldBlockAdRequest('https://accounts.google.com/pagead/id', 'script'), false);
+  assert.equal(shouldBlockAdRequest('https://accounts.youtube.com/ServiceLogin', 'xhr'), false);
   assert.equal(shouldBlockAdRequest('https://rr3---sn-gwpa-qxaz.googlevideo.com/videoplayback?expire=123', 'xhr'), false);
+  assert.equal(shouldBlockAdRequest('https://static.onclickads.net/pop.js', 'script'), true);
+});
+
+test('shouldBlockPopupNavigation blocks streaming popunders while keeping same-site links and auth popups', () => {
+  assert.equal(shouldBlockPopupNavigation('https://multimovies.example/movie/1', 'https://adsterra.com/pop', true), true);
+  assert.equal(shouldBlockPopupNavigation('https://multimovies.example/movie/1', 'https://random-redirect.xyz/ad', true), true);
+  assert.equal(shouldBlockPopupNavigation('https://multimovies.example/movie/1', 'https://multimovies.example/movie/2', true), false);
+  assert.equal(shouldBlockPopupNavigation('https://www.youtube.com/watch?v=1', 'https://accounts.google.com/ServiceLogin', true), false);
+  assert.equal(shouldBlockPopupNavigation('https://multimovies.example/movie/1', 'https://other.com/tab', false), false);
 });
 
 test('generateLocalHttpsCert produces valid ECDSA PEM pair with IP SANs', () => {

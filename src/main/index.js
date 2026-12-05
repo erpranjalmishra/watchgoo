@@ -23,7 +23,7 @@ const { getNetworkAdapters, getPreferredLanIp } = require('./networkInfo');
 const { getFirewallStatus, ensureFirewallRule } = require('./firewallHelper');
 const { TunnelHelper } = require('./tunnelHelper');
 const { ProfileStore } = require('./profileStore');
-const { shouldBlockAdRequest } = require('./adBlockFilter');
+const { shouldBlockAdRequest, shouldBlockPopupNavigation } = require('./adBlockFilter');
 const {
   getDefaultInstallDir,
   getSystemIntegrationStatus,
@@ -44,6 +44,7 @@ const tunnelHelper = new TunnelHelper();
 if (process.platform === 'win32') {
   app.setAppUserModelId('com.watchtogether.app');
 }
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (process.argv.includes('--smoke-test')) {
   app.setPath('userData', path.join(os.tmpdir(), `wt-smoke-${process.pid}`));
 }
@@ -226,6 +227,12 @@ function createMainWindow() {
     },
   });
 
+  mainWindow.webContents.on('will-attach-webview', (_attachEvent, webPreferences) => {
+    webPreferences.nodeIntegration = false;
+    webPreferences.contextIsolation = true;
+    webPreferences.nodeIntegrationInSubFrames = true;
+  });
+
   mainWindow.loadFile(path.resolve(__dirname, '../renderer/index.html'));
 
   mainWindow.on('closed', () => {
@@ -273,8 +280,8 @@ app.on('web-contents-created', (_event, contents) => {
   if (contents.getType() === 'webview') {
     contents.setWindowOpenHandler(({ url }) => {
       // Allow OAuth/login popups in a small window using the same cobrowser session,
-      // and open normal target="_blank" movie links directly inside the same webview!
-      const isAuthPopup = /accounts\.google\.com|appleid\.apple\.com|login|oauth|auth/i.test(url);
+      // block streaming popunders, and keep legitimate same-site links inside the webview.
+      const isAuthPopup = /accounts\.google\.com|accounts\.youtube\.com|appleid\.apple\.com|login|oauth|auth/i.test(url);
       if (isAuthPopup) {
         return {
           action: 'allow',
@@ -291,10 +298,18 @@ app.on('web-contents-created', (_event, contents) => {
           },
         };
       }
+      if (shouldBlockPopupNavigation(contents.getURL(), url, cobrowseAdBlockEnabled)) {
+        return { action: 'deny' };
+      }
       if (url && /^https?:\/\//i.test(url)) {
         contents.loadURL(url).catch(() => {});
       }
       return { action: 'deny' };
+    });
+    contents.on('will-navigate', (navEvent, url) => {
+      if (cobrowseAdBlockEnabled && shouldBlockAdRequest(url, 'subFrame')) {
+        navEvent.preventDefault();
+      }
     });
   } else {
     contents.setWindowOpenHandler(({ url }) => {
@@ -813,7 +828,7 @@ function registerIpcHandlers() {
     });
 
     coStreamWindow.webContents.setWindowOpenHandler(({ url: popupUrl }) => {
-      const isAuthPopup = /accounts\.google\.com|appleid\.apple\.com|login|oauth|auth/i.test(popupUrl);
+      const isAuthPopup = /accounts\.google\.com|accounts\.youtube\.com|appleid\.apple\.com|login|oauth|auth/i.test(popupUrl);
       if (isAuthPopup) {
         return {
           action: 'allow',
@@ -829,6 +844,9 @@ function registerIpcHandlers() {
             },
           },
         };
+      }
+      if (shouldBlockPopupNavigation(coStreamWindow.webContents.getURL(), popupUrl, cobrowseAdBlockEnabled)) {
+        return { action: 'deny' };
       }
       if (popupUrl && /^https?:\/\//i.test(popupUrl)) {
         coStreamWindow.loadURL(popupUrl).catch(() => {});

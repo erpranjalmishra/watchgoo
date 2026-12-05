@@ -42,6 +42,24 @@ const AD_DOMAIN_SUFFIXES = [
   'demdex.net',
   'omtrdc.net',
   'chartbeat.net',
+  'onclickads.net',
+  'acscdn.com',
+  'alwingulla.com',
+  'tsyndicate.com',
+  'realsrv.com',
+  'adtng.com',
+  'exosrv.com',
+  'popcash.net',
+  'juicyads.com',
+  'trafficjunky.com',
+  'highperformanceformat.com',
+  'profitablecpmrate.com',
+  'bidgear.com',
+  'hilltopads.com',
+  'hilltopads.net',
+  'clickadu.com',
+  'adsterra.com',
+  'adsterrads.com',
 ];
 
 const AD_URL_PATTERNS = [
@@ -75,8 +93,13 @@ function shouldBlockAdRequest(rawUrl, resourceType = '') {
 
   const host = parsed.hostname.toLowerCase();
 
-  // Never break core YouTube media chunks or player APIs, which would stall playback at ~20-30s
-  if (matchesHostSuffix(host, 'googlevideo.com')) {
+  // Never alter or block auth pages or core YouTube media playback streams
+  if (
+    host === 'accounts.google.com' ||
+    host.endsWith('.accounts.google.com') ||
+    host === 'accounts.youtube.com' ||
+    matchesHostSuffix(host, 'googlevideo.com')
+  ) {
     return false;
   }
 
@@ -102,6 +125,32 @@ function shouldBlockAdRequest(rawUrl, resourceType = '') {
   return false;
 }
 
+function getBaseDomain(hostname) {
+  const parts = String(hostname || '').toLowerCase().split('.').filter(Boolean);
+  if (parts.length <= 2) return parts.join('.');
+  return parts.slice(-2).join('.');
+}
+
+function shouldBlockPopupNavigation(sourceUrl, popupUrl, adBlockEnabled = true) {
+  if (!popupUrl || typeof popupUrl !== 'string') return true;
+  if (/accounts\.google\.com|accounts\.youtube\.com|appleid\.apple\.com|login|oauth|auth/i.test(popupUrl)) {
+    return false;
+  }
+  if (!adBlockEnabled) return false;
+  if (shouldBlockAdRequest(popupUrl, 'subFrame')) return true;
+
+  try {
+    const popupHost = new URL(popupUrl).hostname.toLowerCase();
+    if (!sourceUrl || sourceUrl === 'about:blank') return false;
+    const sourceHost = new URL(sourceUrl).hostname.toLowerCase();
+    // Third-party window.open popups from streaming embeds are almost always popunder ads
+    return getBaseDomain(popupHost) !== getBaseDomain(sourceHost);
+  } catch {
+    return true;
+  }
+}
+
 module.exports = {
   shouldBlockAdRequest,
+  shouldBlockPopupNavigation,
 };

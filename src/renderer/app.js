@@ -1855,6 +1855,29 @@
   // ==================== CO-BROWSER (<webview>) ====================
   let webviewInitialized = false;
   let webviewReadyPromise = null;
+  let lastNonAuthCobrowseUrl = 'https://www.youtube.com';
+
+  function isGoogleSignInUrl(rawUrl) {
+    try {
+      const h = new URL(rawUrl).hostname.toLowerCase();
+      return h === 'accounts.google.com' || h.endsWith('.accounts.google.com') || h === 'accounts.youtube.com';
+    } catch {
+      return false;
+    }
+  }
+
+  function updateCoBrowseAuthBanner(rawUrl) {
+    const banner = $('cobrowseAuthHelpBanner');
+    if (!banner) return;
+    if (isGoogleSignInUrl(rawUrl)) {
+      banner.classList.remove('hidden');
+    } else {
+      if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
+        lastNonAuthCobrowseUrl = rawUrl;
+      }
+      banner.classList.add('hidden');
+    }
+  }
 
   function canonicalizeCoBrowseUrl(rawUrl) {
     try {
@@ -1957,6 +1980,7 @@
     webview.addEventListener('did-navigate', (e) => {
       $('browserUrlInput').value = e.url === 'about:blank' ? '' : e.url;
       $('cobrowseEmptyBanner').classList.toggle('hidden', e.url !== 'about:blank');
+      updateCoBrowseAuthBanner(e.url);
       if (Date.now() < state.suppressCobrowseUntil) return;
       if (e.url === 'about:blank') return;
       const sameVideoOrPage = urlsReferToSamePage(e.url, state.lastCobrowseUrl);
@@ -1975,6 +1999,7 @@
     webview.addEventListener('did-navigate-in-page', (e) => {
       if (!e.isMainFrame) return;
       $('browserUrlInput').value = e.url;
+      updateCoBrowseAuthBanner(e.url);
       if (Date.now() < state.suppressCobrowseUntil) return;
       const sameVideoOrPage = urlsReferToSamePage(e.url, state.lastCobrowseUrl);
       state.lastCobrowseUrl = e.url;
@@ -2106,6 +2131,28 @@
 
   $('browserStreamTabBtn').addEventListener('click', async () => {
     await startCoBrowserLiveStream(true);
+  });
+
+  function openCoBrowseInExternalBrowser() {
+    const typed = $('browserUrlInput')?.value?.trim() || '';
+    const candidate = isGoogleSignInUrl(typed) ? lastNonAuthCobrowseUrl : typed || lastNonAuthCobrowseUrl || 'https://www.youtube.com';
+    const target = normalizeUserUrl(candidate);
+    window.watchAPI.openExternal(target);
+    showToast('Opened in your PC browser! Sign in there, then click Share Screen / Window to stream to your room.', 'info');
+  }
+
+  $('browserOpenExternalBtn')?.addEventListener('click', openCoBrowseInExternalBrowser);
+  $('authOpenBrowserBtn')?.addEventListener('click', () => {
+    openCoBrowseInExternalBrowser();
+    const wv = $('coBrowserWebview');
+    if (wv && wv.canGoBack()) wv.goBack();
+  });
+  $('authStreamWindowBtn')?.addEventListener('click', async () => {
+    $('cobrowseAuthHelpBanner')?.classList.add('hidden');
+    await openSourcePickerModal();
+  });
+  $('authDismissBtn')?.addEventListener('click', () => {
+    $('cobrowseAuthHelpBanner')?.classList.add('hidden');
   });
 
   $('browserAdBlockBtn')?.addEventListener('click', () => {

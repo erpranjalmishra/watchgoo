@@ -1,16 +1,61 @@
-const { ipcRenderer } = require('electron');
+let ipcRenderer = null;
+try {
+  ({ ipcRenderer } = require('electron'));
+} catch {
+  // Restricted sandboxed subframe; top-frame postMessage relay will still operate
+}
 
 (function initWatchTogetherWebviewBridge() {
   if (window.__wtBridgeInitialized) return;
   window.__wtBridgeInitialized = true;
 
+  // Never inject DOM styles or video listeners on identity/auth pages
+  if (/^(?:accounts\.google\.|accounts\.youtube\.|appleid\.apple\.com)/i.test(location.hostname || '')) {
+    return;
+  }
+
   const isTopFrame = window === window.top;
+  const canUseHostIpc = Boolean(isTopFrame && ipcRenderer && typeof ipcRenderer.sendToHost === 'function');
   let suppressUntil = 0;
   let lastBroadcastTime = 0;
   let adBlockEnabled = true;
   let wasYoutubeAdShowing = false;
   let pendingPauseTimer = null;
+  let pendingSyncState = null;
+  let pendingSyncAt = 0;
+  let lastRemoteSync = null;
+  let lastRemoteSyncAt = 0;
   const hookedVideos = new WeakSet();
+
+  function collectElementsDeep(selector, root = document, depth = 0, acc = []) {
+    if (!root || depth > 5) return acc;
+    try {
+      const matched = root.querySelectorAll(selector);
+      for (const el of matched) acc.push(el);
+      const all = root.querySelectorAll('*');
+      for (const node of all) {
+        if (node.shadowRoot) {
+          collectElementsDeep(selector, node.shadowRoot, depth + 1, acc);
+        }
+      }
+    } catch {
+      // ignore detached shadow trees
+    }
+    return acc;
+  }
+
+  function forwardToChildIframes(message) {
+    const frames = collectElementsDeep('iframe');
+    for (const frame of frames) {
+      try {
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage(message, '*');
+        }
+      } catch {
+        // ignore detached or sandboxed iframes
+      }
+    }
+  }
 
   const AD_HIDE_CSS = `
     #masthead-ad,
@@ -118,7 +163,7 @@ const { ipcRenderer } = require('electron');
   }
 
   function pickPrimaryVideo() {
-    const videos = Array.from(document.querySelectorAll('video'));
+    const videos = collectElementsDeep('video');
     if (videos.length === 0) return null;
     let best = null;
     let bestScore = -1;
@@ -130,8 +175,10 @@ const { ipcRenderer } = require('electron');
       const area = Math.max(0, rect.width) * Math.max(0, rect.height);
       const ytMainBonus = v.classList.contains('html5-main-video') ? 5e7 : 0;
       const playingBonus = !v.paused && !v.ended ? 1e7 : 0;
+      const longMediaBonus = Number.isFinite(v.duration) && v.duration > 20 ? 5e6 : 0;
+      const srcBonus = v.currentSrc || v.src ? 2e6 : 0;
       const readyBonus = v.readyState >= 1 ? 1e5 : 0;
-      const score = ytMainBonus + playingBonus + readyBonus + area;
+      const score = ytMainBonus + playingBonus + longMediaBonus + srcBonus + readyBonus + area;
       if (score > bestScore) {
         bestScore = score;
         best = v;
@@ -157,7 +204,7 @@ const { ipcRenderer } = require('electron');
       payload.playing = !video.paused && !video.ended;
     }
 
-    if (isTopFrame) {
+    if (canUseHostIpc) {
       ipcRenderer.sendToHost('wt-video-event', payload);
     } else {
       try {
@@ -197,8 +244,20 @@ const { ipcRenderer } = require('electron');
 
     video.addEventListener('seeked', () => emitVideoEvent('seek', video));
     video.addEventListener('ratechange', () => emitVideoEvent('rate', video));
+    const flushPendingForVideo = () => {
+      if (pendingSyncState && Date.now() - pendingSyncAt < 15000 && video === pickPrimaryVideo()) {
+        const s = pendingSyncState;
+        if (video.readyState >= 1) {
+          pendingSyncState = null;
+          applySyncToLocalVideos(s);
+        }
+      }
+    };
+    video.addEventListener('loadedmetadata', flushPendingForVideo);
+    video.addEventListener('canplay', flushPendingForVideo);
+    flushPendingForVideo();
 
-    // If video already auto-played before MutationObserver attached listeners (common on YouTube SPA load), report play state immediately
+    // If video already auto-played before MutationObserver attached listeners (common on YouTube SPA load & streaming embeds), report play state immediately
     if (!video.paused && !video.ended && video === pickPrimaryVideo() && !isYoutubeAdPlaying()) {
       setTimeout(() => {
         if (!video.paused && !video.ended && video === pickPrimaryVideo() && !isYoutubeAdPlaying()) {
@@ -211,14 +270,27 @@ const { ipcRenderer } = require('electron');
   function scanVideos() {
     applyAdBlockCss();
     handleYoutubeAds();
-    const videos = document.querySelectorAll('video');
+    const videos = collectElementsDeep('video');
     videos.forEach(attachVideoListeners);
+    if (pendingSyncState && Date.now() - pendingSyncAt < 15000) {
+      const primary = pickPrimaryVideo();
+      if (primary && primary.readyState >= 1) {
+        const s = pendingSyncState;
+        pendingSyncState = null;
+        applySyncToLocalVideos(s);
+      }
+    }
   }
 
   function applySyncToLocalVideos(sync) {
     if (isYoutubeAdPlaying()) return false;
     const video = pickPrimaryVideo();
-    if (!video) return false;
+    if (!video || video.readyState < 1) {
+      pendingSyncState = sync;
+      pendingSyncAt = Date.now();
+      return Boolean(video);
+    }
+    pendingSyncState = null;
 
     suppressUntil = Date.now() + 1400;
     try {
@@ -228,7 +300,8 @@ const { ipcRenderer } = require('electron');
 
       if (typeof sync.currentTime === 'number' && Number.isFinite(sync.currentTime)) {
         const drift = Math.abs((video.currentTime || 0) - sync.currentTime);
-        if (drift > 0.85 || sync.forceSeek) {
+        const threshold = sync.action === 'seek' || sync.action === 'pause' ? 0.25 : 0.85;
+        if (drift > threshold || sync.forceSeek) {
           video.currentTime = sync.currentTime;
         }
       }
@@ -246,51 +319,66 @@ const { ipcRenderer } = require('electron');
   }
 
   if (isTopFrame) {
-    ipcRenderer.on('wt-adblock-config', (_event, cfg) => {
-      adBlockEnabled = cfg ? Boolean(cfg.enabled) : true;
-      applyAdBlockCss();
-      handleYoutubeAds();
-    });
+    if (ipcRenderer) {
+      ipcRenderer.on('wt-adblock-config', (_event, cfg) => {
+        adBlockEnabled = cfg ? Boolean(cfg.enabled) : true;
+        applyAdBlockCss();
+        handleYoutubeAds();
+        forwardToChildIframes({ __wtChildAdBlockConfig: true, enabled: adBlockEnabled });
+      });
 
-    ipcRenderer.on('wt-apply-sync', (_event, sync) => {
-      const handled = applySyncToLocalVideos(sync);
-      if (!handled) {
-        const frames = document.querySelectorAll('iframe');
-        frames.forEach((frame) => {
-          try {
-            frame.contentWindow.postMessage({ __wtApplySyncFromTop: true, sync }, '*');
-          } catch {
-            // ignore
-          }
-        });
-      }
-    });
+      ipcRenderer.on('wt-apply-sync', (_event, sync) => {
+        suppressUntil = Math.max(suppressUntil, Date.now() + 1400);
+        lastRemoteSync = sync;
+        lastRemoteSyncAt = Date.now();
+        applySyncToLocalVideos(sync);
+        forwardToChildIframes({ __wtApplySyncFromTop: true, sync });
+      });
 
-    ipcRenderer.on('wt-query-state', () => {
-      const video = pickPrimaryVideo();
-      if (video) {
-        emitVideoEvent('heartbeat', video);
-      } else {
-        const frames = document.querySelectorAll('iframe');
-        frames.forEach((frame) => {
-          try {
-            frame.contentWindow.postMessage({ __wtQueryFromTop: true }, '*');
-          } catch {
-            // ignore
-          }
-        });
-      }
-    });
+      ipcRenderer.on('wt-query-state', () => {
+        const video = pickPrimaryVideo();
+        if (video) {
+          emitVideoEvent('heartbeat', video);
+        } else {
+          forwardToChildIframes({ __wtQueryFromTop: true });
+        }
+      });
+    }
 
     window.addEventListener('message', (event) => {
       const data = event.data;
-      if (data && data.__wtChildVideoEvent && data.payload) {
-        if (Date.now() >= suppressUntil) {
+      if (!data) return;
+      if (data.__wtChildVideoEvent && data.payload) {
+        if (Date.now() >= suppressUntil && canUseHostIpc) {
           ipcRenderer.sendToHost('wt-video-event', data.payload);
         }
-      } else if (data && data.__wtChildAdBlockConfig) {
+      } else if (data.__wtChildHeartbeat && data.payload) {
+        if (canUseHostIpc) {
+          ipcRenderer.sendToHost('wt-video-heartbeat', data.payload);
+        }
+      } else if (data.__wtChildReady && event.source) {
+        try {
+          event.source.postMessage({ __wtChildAdBlockConfig: true, enabled: adBlockEnabled }, '*');
+          if (lastRemoteSync && Date.now() - lastRemoteSyncAt < 20000) {
+            const elapsed = lastRemoteSync.playing
+              ? Math.max(0, (Date.now() - lastRemoteSyncAt) / 1000) * (lastRemoteSync.playbackRate || 1)
+              : 0;
+            const synced = {
+              ...lastRemoteSync,
+              currentTime:
+                typeof lastRemoteSync.currentTime === 'number'
+                  ? lastRemoteSync.currentTime + elapsed
+                  : lastRemoteSync.currentTime,
+            };
+            event.source.postMessage({ __wtApplySyncFromTop: true, sync: synced }, '*');
+          }
+        } catch {
+          // ignore closed child frame
+        }
+      } else if (data.__wtChildAdBlockConfig) {
         adBlockEnabled = Boolean(data.enabled);
         applyAdBlockCss();
+        forwardToChildIframes(data);
       }
     });
   } else {
@@ -298,15 +386,24 @@ const { ipcRenderer } = require('electron');
       const data = event.data;
       if (!data) return;
       if (data.__wtApplySyncFromTop && data.sync) {
+        suppressUntil = Math.max(suppressUntil, Date.now() + 1400);
         applySyncToLocalVideos(data.sync);
+        forwardToChildIframes({ __wtApplySyncFromTop: true, sync: data.sync });
       } else if (data.__wtQueryFromTop) {
         const video = pickPrimaryVideo();
         if (video) emitVideoEvent('heartbeat', video);
+        else forwardToChildIframes({ __wtQueryFromTop: true });
       } else if (data.__wtChildAdBlockConfig) {
         adBlockEnabled = Boolean(data.enabled);
         applyAdBlockCss();
+        forwardToChildIframes(data);
       }
     });
+    try {
+      window.top.postMessage({ __wtChildReady: true }, '*');
+    } catch {
+      // ignore sandboxed top messaging
+    }
   }
 
   const startObserver = () => {
@@ -321,12 +418,17 @@ const { ipcRenderer } = require('electron');
       const video = pickPrimaryVideo();
       if (video && !video.paused && !video.ended && !isYoutubeAdPlaying() && Date.now() - lastBroadcastTime > 4500) {
         lastBroadcastTime = Date.now();
-        if (isTopFrame) {
-          ipcRenderer.sendToHost('wt-video-heartbeat', {
-            playing: true,
-            currentTime: Number(video.currentTime) || 0,
-            playbackRate: Number(video.playbackRate) || 1,
-          });
+        const hb = {
+          playing: true,
+          currentTime: Number(video.currentTime) || 0,
+          playbackRate: Number(video.playbackRate) || 1,
+        };
+        if (canUseHostIpc) {
+          ipcRenderer.sendToHost('wt-video-heartbeat', hb);
+        } else {
+          try {
+            window.top.postMessage({ __wtChildHeartbeat: true, payload: hb }, '*');
+          } catch {}
         }
       }
     }, 800);

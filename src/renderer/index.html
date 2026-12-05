@@ -422,6 +422,10 @@
                   <i class="wt-slot" data-icon="sync" data-icon-size="13"></i>
                   <span>Sync Now</span>
                 </button>
+                <button type="button" id="browserOpenExternalBtn" class="btn btn-secondary btn-xs" title="Open current page in your default PC browser (Chrome/Edge) for signed-in accounts">
+                  <i class="wt-slot" data-icon="globe" data-icon-size="13"></i>
+                  <span>Open in Browser</span>
+                </button>
                 <button type="button" id="browserStreamTabBtn" class="btn btn-primary btn-xs" title="Broadcast this browser tab and audio live over WebRTC">
                   <i class="wt-slot" data-icon="broadcast" data-icon-size="13"></i>
                   <span>Stream Tab Live</span>
@@ -443,6 +447,17 @@
             </div>
 
             <div id="webviewHostContainer" class="webview-wrap">
+              <div id="cobrowseAuthHelpBanner" class="cobrowse-auth-banner hidden">
+                <div class="cobrowse-auth-copy">
+                  <strong>Google blocks sign-in inside embedded browsers</strong>
+                  <span>To watch with your signed-in YouTube account (Subscriptions, Watch Later, or Premium), open it in Chrome/Edge and share that window with your room.</span>
+                </div>
+                <div class="cobrowse-auth-actions">
+                  <button type="button" id="authOpenBrowserBtn" class="btn btn-primary btn-xs">Open in PC Browser</button>
+                  <button type="button" id="authStreamWindowBtn" class="btn btn-accent btn-xs">Share Browser Window</button>
+                  <button type="button" id="authDismissBtn" class="btn btn-ghost btn-xs">Dismiss</button>
+                </div>
+              </div>
               <div id="cobrowseEmptyBanner" class="webview-empty-banner">
                 <div class="empty-well" data-icon="globe" data-icon-size="26"></div>
                 <h3>Co-Browser Ready</h3>

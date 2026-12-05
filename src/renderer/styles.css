@@ -1152,6 +1152,41 @@ button {
   min-height: 0;
   background: #000;
 }
+.cobrowse-auth-banner {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(20, 24, 34, 0.96);
+  border: 1px solid rgba(100, 210, 255, 0.35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+.cobrowse-auth-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: #dbeafe;
+  max-width: 620px;
+}
+.cobrowse-auth-copy strong {
+  color: #ffffff;
+  font-size: 12.5px;
+}
+.cobrowse-auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 .webview-empty-banner {
   position: absolute;
   inset: 0;
